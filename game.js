@@ -82,7 +82,7 @@ function newRosterCust(){
  S.roster.push(c);return c;
 }
 function buildQueue(){
- const n=clamp(3+(S.rep>75?1:0)-(S.rep<30?1:0)+(S.today.postBoost?1:0)+(S.today.walkin?1:0)+(eff('display','draw',0)>=2&&Math.random()<.4?1:0)+(Math.random()<(eff('sign','draw',0)+eff('reno','draw',0))*.12?1:0),2,4);
+ const n=clamp(3+(S.rep>75?1:0)-(S.rep<30?1:0)+(S.today.postBoost?1:0)+(S.today.walkin?1:0)+(eff('display','draw',0)>=2&&Math.random()<.4?1:0)+(Math.random()<(eff('sign','draw',0)+eff('reno','draw',0))*.12?1:0)+(Math.random()<S.limited.length*.08?1:0),2,4);
  const q=[];
  S.roster.filter(c=>c.booked===S.day).forEach(c=>{if(q.length<n)q.push(c.id)});
  const ref=S.roster.find(c=>c.visits>=3&&(c.lastSat||0)>=85&&!c.referred&&Math.random()<.35);
@@ -99,7 +99,7 @@ function buildQueue(){
 const getC=id=>S.roster.find(c=>c.id===id);
 function makeVisit(c){
  const P=PERSONAS[c.pi],J=JOBS[c.ji];
- const types=S.limited.length===3?[['spec',.2],['wish',.15],['free',.47],['monthly',.18]]:[['spec',.25],['wish',.2],['free',.55]];
+ const LN=S.limited.length,types=LN?[['spec',.2],['wish',.15],['free',.65-.06*LN],['monthly',.06*LN]]:[['spec',.25],['wish',.2],['free',.55]];
  let r=Math.random(),type='spec';for(const[t,w]of types){if(r<w){type=t;break}r-=w}
  const v={cid:c.id,type,asked:[],ans:{},flags:{},prep:{},care:{},ev:{},budget:Math.round(P.budget[0]+Math.random()*(P.budget[1]-P.budget[0])),needToilet:Math.random()<.3,
   plan:type==='free'?rand(PLANS):{s:'就想說來換個指甲～',t:[]},greet:rand(GREET)};
@@ -115,7 +115,7 @@ function makeVisit(c){
  else if(type==='wish'){const ok=WISHES.filter(x=>owned('c').filter(n=>I(n).t.some(t=>x.t.includes(t))).length>=3);v.wish=rand(ok);v.text=v.wish.s}
  else if(type==='free')v.text=rand(['交給你了！','你看我適合什麼～','自由發揮吧','相信你的美感']);
  else{const w=S.limited.map(l=>{const det=l.nails.reduce((a,n)=>a+DS(n).length+n.h.length+n.o.length*.5,0);return(2+det)/(l.price/1000)});
-  let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<2;i++){t-=w[i];if(t<=0)break}
+  let t=Math.random()*w.reduce((a,b)=>a+b,0),i=0;for(;i<S.limited.length-1;i++){t-=w[i];if(t<=0)break}
   v.lim=i;v.target=S.limited[i].nails.map(n=>({c:n.c,d:n.d,ds:DS(n),h:n.h.slice(),o:n.o.slice()}));v.text=`我想做本月限定款「${S.limited[i].name}」！`}
  {const FE=festOf(S);if(FE&&Math.random()<.45){v.festWant=FE.id;v.text=(v.text?v.text+'　':'')+`🎉 ${FE.want}`}}
  v.ans={job:J.say,plan:v.plan.s,budget:`大概 ${money(v.budget)} 以內`,shape:`喜歡${c.shape}的`,style:rand(P.style),music:rand(P.music),hobby:rand(P.hobby)};
@@ -468,7 +468,10 @@ function renderLimited(){
  $('main').innerHTML=`<div class="card"><h2>${calMonth()} 月限定款 ${LNAME[i]}（${i+1}/3）</h2><p class="small">設計一款這個月主打的款式並定價。越精緻越吸引人，但定價太高會比較少人點。</p>
  <label class="lbl">款式名稱</label><input id="limName" maxlength="10" placeholder="例如：冬日貓眼" value="">
  <label class="lbl">定價</label><div class="tabs" id="prices">${[890,1190,1490,1790,2190].map((p,k)=>`<button data-p="${p}" class="${k===1?'on':''}">${money(p)}</button>`).join('')}</div></div>
- <div id="designer">${designerHTML()}</div><button class="big" id="saveLim">儲存限定款 ${LNAME[i]}</button>`;
+ <div id="designer">${designerHTML()}</div><button class="big" id="saveLim">儲存限定款 ${LNAME[i]}</button>
+ <button class="big ghost" id="skipLim">${i===0?'這個月先不做限定款':`做 ${i} 款就好，直接開店`}</button>
+ <p class="small" style="text-align:center">${i===0?'不做的話：這個月不會有點限定款的客人，路過被吸引的客人也會變少，營收可能受影響。':'限定款越多款，被吸引來的客人越多。'}</p>`;
+ $('skipLim').onclick=()=>{S.limDraft=3;toast(S.limited.length?`本月限定款 ${S.limited.length} 款，開店囉`:'這個月不做限定款');save();startDay()};
  let price=1190;$('prices').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;price=+b.dataset.p;$('prices').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
  $('saveLim').onclick=()=>{if(!D.nails.every(n=>n.c)){toast('五隻指甲都要上色喔');return}
   S.limited.push({name:($('limName').value.trim()||`${calMonth()}月限定${LNAME[i]}`).slice(0,10),price,nails:JSON.parse(JSON.stringify(D.nails))});
