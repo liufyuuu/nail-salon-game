@@ -99,8 +99,8 @@ const SLOT=[[.5,.56],[.5,.3],[.5,.82],[.26,.5],[.74,.5]];
 function nailPath(x,y,w,h,sh){const b=`M${x},${y+h*.8} Q${x+w/2},${y+h*1.02} ${x+w},${y+h*.8} `;
  if(sh==='方圓')return b+`L${x+w},${y+h*.14} Q${x+w},${y} ${x+w*.8},${y} L${x+w*.2},${y} Q${x},${y} ${x},${y+h*.14} Z`;
  if(sh==='方形')return b+`L${x+w},${y+h*.03} L${x},${y+h*.03} Z`;
- if(sh==='杏仁')return b+`L${x+w},${y+h*.45} C${x+w},${y+h*.1} ${x+w*.62},${y-h*.1} ${x+w/2},${y-h*.12} C${x+w*.38},${y-h*.1} ${x},${y+h*.1} ${x},${y+h*.45} Z`;
- return b+`L${x+w},${y+h*.4} C${x+w},${y-h*.08} ${x},${y-h*.08} ${x},${y+h*.4} Z`}
+ if(sh==='杏仁')return b+`L${x+w},${y+h*.5} C${x+w},${y+h*.22} ${x+w*.6},${y} ${x+w/2},${y} C${x+w*.4},${y} ${x},${y+h*.22} ${x},${y+h*.5} Z`;
+ return b+`L${x+w},${y+h*.38} C${x+w},${y-h*.04} ${x},${y-h*.04} ${x},${y+h*.38} Z`}
 const DS=n=>n.ds?n.ds.filter(x=>x&&x!=='單色'):(n.d&&n.d!=='單色'?[n.d]:[]);
 function overlayDes(d,id,x,y,w,h,col,rnd){
  let defs='',b='';const R=f=>`<rect x="${x-2}" y="${y-4}" width="${w+4}" height="${h+8}" fill="${f}"/>`;
@@ -162,22 +162,25 @@ function nailArt(id,x,y,w,h,col,des,hd,ov,sh){
  let dec='';ov.forEach((n,k)=>{const [a,b]=SLOT[k%5];dec+=decoArt(n,`dc${id}_${k}`,x+w*a,y+h*b,w,rnd)});
  return `<defs>${defs}</defs><g clip-path="url(#cp${id})">${body}<rect x="${x-2}" y="${y-4}" width="${w+4}" height="${h+8}" fill="url(#sh${id})"/>${gloss}</g><path d="${p}" fill="none" stroke="rgba(120,60,75,.28)" stroke-width=".9"/>${dec}`;
 }
-const FING=[{x:16,y:138,w:54,h:112,r:-28},{x:72,y:44,w:50,h:190},{x:128,y:20,w:52,h:212},{x:186,y:40,w:50,h:195},{x:242,y:86,w:44,h:160}];
+const FING=[{x:36,y:118,w:56,h:104,r:-32},{x:78,y:52,w:52,h:160},{x:134,y:34,w:54,h:178},{x:192,y:50,w:52,h:162},{x:248,y:90,w:44,h:122}];
+function drawHTML(n,id,nx,ny,nw,nh){if(!n.draw||!n.draw.length)return '';
+ return `<g clip-path="url(#cp${id})" class="drw">${n.draw.map(st=>`<path d="${st.p.map((q,k)=>(k?'L':'M')+(nx+q[0]*nw).toFixed(1)+','+(ny+q[1]*nh).toFixed(1)).join(' ')}" stroke="${st.c}" stroke-width="${(st.w*nw/40).toFixed(2)}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}</g>`}
+function nailBox(i){const f=FING[i],nw=f.w*.8,nh=f.w*1.02;return{nx:f.x+(f.w-nw)/2,ny:f.y+5,nw,nh}}
 function handSVG(nails,sel,idp,interactive){
- let s=`<defs><linearGradient id="sk${idp}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efc5ae"/><stop offset=".45" stop-color="#f8dccb"/><stop offset="1" stop-color="#eec2aa"/></linearGradient><filter id="ds${idp}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#a0556a" flood-opacity=".18"/></filter></defs><g filter="url(#ds${idp})"><rect x="64" y="172" width="226" height="130" rx="52" fill="url(#sk${idp})"/>`;
+ let s=`<defs><linearGradient id="sk${idp}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#efc5ae"/><stop offset=".45" stop-color="#f8dccb"/><stop offset="1" stop-color="#eec2aa"/></linearGradient><filter id="ds${idp}" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#a0556a" flood-opacity=".18"/></filter></defs><g transform="translate(-30 0) rotate(180 150 124)"><g filter="url(#ds${idp})"><rect x="70" y="168" width="226" height="110" rx="50" fill="url(#sk${idp})"/>`;
  FING.forEach((f,i)=>{
-  const nw=f.w*.74,nh=f.w*1.14,nx=f.x+(f.w-nw)/2,ny=f.y+7,rot=f.r?`transform="rotate(${f.r} ${f.x+f.w/2} ${f.y+f.h})"`:'',n=nails[i];
+  const {nx,ny,nw,nh}=nailBox(i),rot=f.r?`transform="rotate(${f.r} ${f.x+f.w/2} ${f.y+f.h})"`:'',n=nails[i];
   s+=`<g ${rot} ${interactive?`data-i="${i}" style="cursor:pointer"`:''}><rect x="${f.x}" y="${f.y}" width="${f.w}" height="${f.h}" rx="${f.w/2}" fill="url(#sk${idp})"/>`+
    `<path d="M${nx-2},${ny+nh*.78} Q${f.x+f.w/2},${ny+nh*1.08} ${nx+nw+2},${ny+nh*.78}" stroke="#e7b39d" fill="none" stroke-width="1.2" opacity=".8"/>`+
    `<path d="M${f.x+f.w*.3},${ny+nh+26} q${f.w*.2},4 ${f.w*.4},0 M${f.x+f.w*.34},${ny+nh+32} q${f.w*.16},3 ${f.w*.32},0" stroke="#e2ad97" fill="none" stroke-width="1.1" opacity=".7"/>`+
    (interactive?`<rect x="${f.x-6}" y="${f.y-6}" width="${f.w+12}" height="${nh+44}" fill="transparent"/>`:'')+
    (n.old?nailArt(idp+i,nx,ny,nw,nh,n.old,'單色',[],[],n.sh)+`<path d="M${nx+nw*.15},${ny+nh*.05} q${nw*.3},${nh*.25} ${nw*.7},${nh*.08} l0,-${nh*.2}Z" fill="#f1cbbf"/><path d="M${nx+nw*.55},${ny+nh*.5} l${nw*.25},${nh*.12} l-${nw*.1},${nh*.1}Z" fill="#f1cbbf" opacity=".9"/>`
-  :nailArt(idp+i,nx,ny,nw,nh,n.c&&I(n.c).h,DS(n),n.h,n.o,n.sh))+
+  :nailArt(idp+i,nx,ny,nw,nh,n.c&&I(n.c).h,DS(n),n.h,n.o,n.sh)+drawHTML(n,idp+i,nx,ny,nw,nh))+
    (n.cut?`<path d="M${nx-1},${ny+nh*.74} Q${f.x+f.w/2},${ny+nh*.56} ${nx+nw+1},${ny+nh*.74} L${nx+nw+1},${ny+nh*.9} Q${f.x+f.w/2},${ny+nh*1.05} ${nx-1},${ny+nh*.9}Z" fill="#e9b7a3" opacity=".95"/><path d="M${nx+nw*.1},${ny+nh*.7} l-${nw*.12},-${nh*.08} M${nx+nw*.9},${ny+nh*.72} l${nw*.14},-${nh*.06}" stroke="#d99a86" stroke-width="1"/>`:'')+
    (n.thin?`<path d="M${nx+nw*.3},${ny+nh*.3} l${nw*.05},${nh*.35} M${nx+nw*.6},${ny+nh*.2} l-${nw*.03},${nh*.4}" stroke="#fff" stroke-width="1.6" opacity=".8" stroke-linecap="round"/><circle cx="${nx+nw*.45}" cy="${ny+nh*.55}" r="${nw*.06}" fill="#fff" opacity=".7"/>`:'')+
    (sel&&sel[i]?`<rect x="${nx-5}" y="${ny-5}" width="${nw+10}" height="${nh+10}" rx="${nw/2+4}" fill="none" stroke="#d2687f" stroke-width="2.5" stroke-dasharray="5 4"/>`:'')+`</g>`;
  });
- return s+'</g>';
+ return s+'</g></g>';
 }
 function face(p,mood,big){
  const sz=big?64:56,mouth=mood==='happy'?'M23,40 Q32,48 41,40':mood==='sad'?'M24,44 Q32,38 40,44':'M24,41 Q32,45 40,41';
@@ -208,6 +211,9 @@ function hairParts(hs,f,hr,dk){
   front=`<path d="M-14,-46 Q-15,-64 2,-63.5 Q15.5,-63 14,-47 Q11,-58 -1,-56.5 Q-9,-55 -14,-46Z" ${st}/><path d="M-13.5,-48 Q-17,-41 -13,-36 Q-15,-31 -12,-28 Q-11,-36 -11.5,-46Z M13.5,-48 Q17,-41 13,-36 Q15,-31 12,-28 Q11,-36 11.5,-46Z" fill="${hr}"/>`}
  else if(hs==='hime'){back=`<path d="M-15.5,-49 Q-17,-66 0,-66 Q17,-66 15.5,-49 L15.5,-31 H-15.5Z" ${st}/>`;
   front=`<path d="M-14,-48 Q-14.5,-64 0,-64 Q14.5,-64 14,-48 L13.4,-51.5 H-13.4Z" ${st}/><path d="M-14,-51 H-10.5 V-37 H-14.4Z M14,-51 H10.5 V-37 H14.4Z" fill="${hr}"/><path d="M-13.4,-51.5 H13.4" stroke="${dk}" stroke-width=".5"/>`}
+ else if(hs==='crew'){cap=`<path d="M-14.5,-46 Q-16,-65 0,-65.5 Q16,-65 14.5,-46 Q13,-54 7,-55.5 L-7,-55.5 Q-13,-54 -14.5,-46Z" ${st}/>`;front=`<path d="M-13.5,-52 Q-7,-56.5 0,-56 Q7,-56.5 13.5,-52 Q13,-61 0,-62 Q-13,-61 -13.5,-52Z" ${st}/><path d="M-6,-57 l1.5,-3 M0,-56.6 l1.2,-3.4 M6,-57 l1.5,-3" stroke="${dk}" stroke-width=".6"/>`}
+ else if(hs==='side'){cap=`<path d="M-14.5,-45 Q-16,-66 0,-66.5 Q16,-66 14.5,-45 Q13.5,-51 11.5,-52.5 L-11.5,-52.5 Q-13.5,-51 -14.5,-45Z" ${st}/>`;front=`<path d="M-14,-49 Q-11,-64 5,-63.5 Q15,-62.5 14.5,-49 Q11,-58.5 -1,-56.5 Q-9,-55.5 -14,-49Z" ${st}/><path d="M${-f*5},-64 Q${-f*6},-60 ${-f*8},-57" stroke="${dk}" stroke-width=".7" fill="none"/>`}
+ else if(hs==='mcurl'){cap=`<path d="M-15,-46 Q-16.5,-66 0,-66.5 Q16.5,-66 15,-46 Q13,-53 8,-55 L-8,-55 Q-13,-53 -15,-46Z" ${st}/>`;front=[-11,-6.5,-2,2.5,7,11].map((x,i)=>`<circle cx="${x}" cy="${-57+(i%2)*1.5}" r="4" ${st}/>`).join('')+`<circle cx="-14" cy="-50" r="3" ${st}/><circle cx="14" cy="-50" r="3" ${st}/>`}
  else if(hs==='short'){cap=`<path d="M-15.5,-48 Q-17,-66 0,-66 Q17,-66 15.5,-48 L15.5,-38 Q13,-34.5 9.5,-38.5 L-9.5,-38.5 Q-13,-34.5 -15.5,-38Z" ${st}/>`;front=bangsDefault}
  else if(hs==='wolf'){cap=`<path d="M-15,-48 Q-17,-66 0,-66 Q17,-66 15,-48 L16,-36 L13,-38 L14,-31 L10,-35 L9,-30 L6,-35 L-6,-35 L-9,-30 L-10,-35 L-14,-31 L-13,-38 L-16,-36Z" ${st}/>`;
   front=`<path d="M-14,-46 Q-15,-64 0,-64 Q15,-64 14,-46 L11,-52 L9,-47 L6,-54 L3,-49 L0,-55 L-3,-49 L-6,-54 L-9,-47 L-11,-52Z" ${st}/>`}
@@ -249,10 +255,11 @@ function chibi(x,y,o){ // x,y = 腳底；o:{skin,hair,shirt,seated,face,apron,hs
  if(has('star'))s+=`<path d="${starPts(-f*9,-58,3.4,1.5)}" fill="${has('clip')?'#f2d16b':ac}" stroke="${acD}" stroke-width=".4"/>`;
  if(has('flower')){const fx=f*10.5,fy=-57;s+=[0,72,144,216,288].map(r=>`<ellipse cx="${fx}" cy="${fy-2.2}" rx="1.6" ry="2.4" fill="${ac}" transform="rotate(${r} ${fx} ${fy})"/>`).join('')+`<circle cx="${fx}" cy="${fy}" r="1.2" fill="#f2c94c"/>`}
  const ex=f*1.2;
+ if(o.male)s+=[-4.8,4.8].map(dx=>`<path d="M${ex+dx-2.8},-51.2 Q${ex+dx},-52.6 ${ex+dx+2.8},-51.4" stroke="${dk}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`).join('');
  [-4.8,4.8].forEach(dx=>{const cx=ex+dx;s+=`<ellipse cx="${cx}" cy="-46" rx="2.3" ry="2.9" fill="#3a2a30"/><ellipse cx="${cx}" cy="-45" rx="1.5" ry="1.4" fill="#6b4a58"/><circle cx="${cx+.8}" cy="-47.2" r="1" fill="#fff"/><circle cx="${cx-.7}" cy="-44.8" r=".45" fill="#fff"/><path d="M${cx-2.6},-48.6 Q${cx},-50.4 ${cx+2.6},-48.8" stroke="#3a2a30" stroke-width=".8" fill="none" stroke-linecap="round"/>`});
  if(has('glasses'))s+=`<circle cx="${ex-4.8}" cy="-46" r="3.9" fill="#fff" fill-opacity=".15" stroke="#3a2a30" stroke-width=".8"/><circle cx="${ex+4.8}" cy="-46" r="3.9" fill="#fff" fill-opacity=".15" stroke="#3a2a30" stroke-width=".8"/><path d="M${ex-.9},-46 h1.8 M${ex-8.7},-46.5 l-3.6,-1 M${ex+8.7},-46.5 l3.6,-1" stroke="#3a2a30" stroke-width=".8"/>`;
  if(has('mole'))s+=`<circle cx="${ex+7.4}" cy="-42.4" r=".55" fill="#5a3a2a"/>`;
- s+=`<ellipse cx="${ex-8}" cy="-41.5\" rx="2.6" ry="1.5" fill="#f28fa6" opacity=".45"/><ellipse cx="${ex+8}" cy="-41.5" rx="2.6" ry="1.5" fill="#f28fa6" opacity=".45"/>`;
+ s+=`<ellipse cx="${ex-8}" cy="-41.5" rx="2.6" ry="1.5" fill="#f28fa6" opacity="${o.male?.18:.45}"/><ellipse cx="${ex+8}" cy="-41.5" rx="2.6" ry="1.5" fill="#f28fa6" opacity="${o.male?.18:.45}"/>`;
  s+=o.mood==='sad'?`<path d="M${ex-2},-39 Q${ex},-40.6 ${ex+2},-39" stroke="#a8505f" stroke-width="1" fill="none" stroke-linecap="round"/>`:`<path d="M${ex-2.2},-40.4 Q${ex},-38 ${ex+2.2},-40.4" stroke="#a8505f" stroke-width="1" fill="#f7b8c4" stroke-linecap="round"/>`;
  return s+'</g></g>';
 }
@@ -354,7 +361,7 @@ s+=`<rect x="106" y="62" width="24" height="88" rx="2" fill="#f4e9e3" stroke="#e
   (dl===2?`<ellipse cx="178" cy="90" rx="14" ry="5" fill="#fffbe6" stroke="#d6c9b0"/>`+[-8,-3,2,7].map(d=>`<circle cx="${178+d}" cy="91" r="1.2" fill="#fff6c9"/>`).join(''):`<path d="M${dl?158:156},92 q8,-6 ${dl?18:14},2 l-3,5 h-${dl?13:10}z" fill="${dl?'#fffdf0':'#fff3d6'}" stroke="#d6c9b0"/>`)+`<path d="M${dl===2?166:158},${dl===2?94:99} L${dl===2?160:152},128 H${dl===2?196:180} L${dl===2?190:174},${dl===2?94:99}Z" fill="#fff8dc" opacity="${.25+dl*.12}"/>`;
  // tech (you) — behind desk left
  s+=`<rect x="134" y="160" width="22" height="5" rx="2" fill="#bfb3b8"/><rect x="143" y="164" width="4" height="16" fill="#a89aa0"/>`;
- const AR=S.artist||{};if(AN!=='awalk')s+=chibi(146,168,{k:.9,skin:AR.skin||'#f1cdb6',hair:AR.hair||'#3a2620',shirt:AR.uni||'#c58aa0',hs:AR.hs||'bun',acc:AR.acc,accC:AR.accC,seated:1,face:1,apron:1,hands:1});
+ const AR=S.artist||{};if(AN!=='awalk')s+=chibi(146,168,{k:.9,skin:AR.skin||'#f1cdb6',hair:AR.hair||'#3a2620',shirt:AR.uni||'#c58aa0',hs:AR.hs||'bun',acc:AR.acc,accC:AR.accC,male:AR.sex==='m',seated:1,face:1,apron:1,hands:1});
  // customer chair
  s+=`</g>`;
  s+=`<g transform="translate(-18 0)">`;
@@ -401,7 +408,7 @@ s+=`<rect x="106" y="62" width="24" height="88" rx="2" fill="#f4e9e3" stroke="#e
   if(!fl.slipper&&!AN)s+=`<path d="M100,186 h9 a3,3 0 0 1 0,5 h-9z M111,186 h9 a3,3 0 0 1 0,5 h-9z" fill="#9bd0e8" opacity=".5"/>`;
  }}
  if(AN==='awalk'){const W=S.anim,[tx,ty]=W.to,d=((W.ms||2000)/1000).toFixed(2),fo=tx<146?-1:1;
-  const ap={k:.9,skin:AR.skin||'#f1cdb6',hair:AR.hair||'#3a2620',shirt:AR.uni||'#c58aa0',hs:AR.hs||'bun',acc:AR.acc,accC:AR.accC,apron:1};
+  const ap={k:.9,skin:AR.skin||'#f1cdb6',hair:AR.hair||'#3a2620',shirt:AR.uni||'#c58aa0',hs:AR.hs||'bun',acc:AR.acc,accC:AR.accC,male:AR.sex==='m',apron:1};
   const half=(f,vals)=>`<g opacity="${vals[0]}"><animate attributeName="opacity" values="${vals.join(';')}" keyTimes="0;.5;.5001;1" dur="${d}s" fill="freeze"/>${chibi(0,0,{...ap,face:f})}</g>`;
   s+=`<g transform="translate(146 186)"><animateTransform attributeName="transform" type="translate" values="146 186;${tx} ${ty};${tx} ${ty};146 186" keyTimes="0;.36;.64;1" dur="${d}s" fill="freeze"/>${W.fade?`<animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;.34;.4;.6;.66;1" dur="${d}s" fill="freeze"/>`:''}<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur=".32s" repeatCount="indefinite"/>${half(fo,[1,1,0,0])}${half(-fo,[0,0,1,1])}</g>${W.txt?`<text x="0" y="-48" font-size="11" text-anchor="middle" opacity="0">${W.txt}<animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.34;.38;.6;.64;1" dur="${d}s" fill="freeze"/></text>`:''}</g>`}
  // 季節：窗外飄落

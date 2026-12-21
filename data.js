@@ -131,13 +131,14 @@ var SHAPES = ['圓形', '方圓', '杏仁', '方形'];
 var QS = [['job', '在做什麼工作呀？'], ['plan', '最近有什麼計畫嗎？'], ['budget', '今天預算大概多少？'], ['style', '平常喜歡怎麼穿？'], ['music', '平常都聽什麼音樂？'], ['hobby', '假日都在做什麼？']];
 var SURNAMES = '陳林黃張李王吳劉蔡楊許鄭謝郭洪曾邱廖賴周徐蘇葉莊呂江何蕭羅高潘簡朱鍾彭游詹胡施沈余趙盧梁顏柯孫魏翁戴范宋方'.split('');
 var GIVEN = '宜蓁 雅婷 欣妤 思妤 品妍 子晴 詠晴 筱涵 芷若 語彤 沛綺 映彤 采潔 若瑜 宥芸 庭瑄 珮瑜 依婷 韻如 曉薇 心怡 慧敏 佳穎 怡君 婉婷 郁婷 佩珊 家瑜 雨萱 詩涵 亭妤 品萱 芸婕 苡安 姿穎 瑋婷 欣怡 嘉玲 秀如 靜宜 美君 惠如 淑娟 玉婷 柏妤 昀蓁 宣妤 采妮 宥萱 書妍'.split(' ');
-var NICK = 'Vivian Kelly Annie Cindy Grace Ivy Jessica Tiffany Sharon Amber Chloe Sophia Zoe Ruby Hannah Olivia Bella Lily Nina Rita Sandy Peggy Wendy Irene Ellie Coco Momo Mandy Fiona Stella Kiki Hazel Iris Jade Luna Joyce Emma Mia Yuki'.split(' ');
+var CN_NICK = '甜甜 糖糖 圓圓 米米 恩恩 豆豆 妞妞 朵朵 樂樂 安安 晴晴 悠悠 芊芊 欣欣 萱萱 小米 小魚 小熊 小布 小葵 小貝 小柚 阿寶 阿妹 阿蓁 寶寶 Q比 布丁 奶茶 可可 麻糬 湯圓 芋圓 雪寶 咪咪 卡卡 嘟嘟 芝麻 小雨 小晴 小涵 小婷 小芸 小恩'.split(' ');
+var NICK = 'Joyce Emma Ava Mia Luna Iris Elsa Jenny Una Yuki Rachel Vicky Gina Claire Daisy Maggie Penny Lulu Jojo Sunny Candy Yoyo Cherry Erin Alice Tina Kate Wendy Vivian Kelly Annie Cindy Grace Ivy Jessica Tiffany Sharon Amber Chloe Sophia Zoe Ruby Hannah Olivia Bella Lily Nina Rita Sandy Peggy Irene Ellie Coco Momo Mandy Fiona Stella Kiki Hazel Jade'.split(' ');
 var SKINS = ['#f6d5c3', '#efc3a4', '#d9a07c', '#b37854', '#8d5a3b'];
 var HAIRS = ['#2b1d1a', '#5a3a28', '#b07a45', '#1c1c2e', '#8a4a2f', '#6d5a85', '#d9b98a', '#a33b3b'];
 var GREET = ['剛下班趕過來～', '外面好熱喔！', '我第一次來耶', '好期待今天的指甲！', '終於有空來做了', '朋友推薦我來的'];
 
 // ===== 美甲師設定 =====
-var A_STYLES = [['bun', '包頭', 1], ['long', '長直髮', 1], ['short', '鮑伯頭', 1], ['pony', '馬尾', 1], ['wave', '大波浪', 2], ['hime', '妹妹頭', 2], ['twin', '雙馬尾', 3], ['buns2', '雙丸子', 3], ['wolf', '狼尾', 4], ['punk', '龐克頭', 5]];
+var A_STYLES = [['crew', '男生短髮', 1], ['side', '側分油頭', 1], ['mcurl', '韓系微捲', 2], ['bun', '包頭', 1], ['long', '長直髮', 1], ['short', '鮑伯頭', 1], ['pony', '馬尾', 1], ['wave', '大波浪', 2], ['hime', '妹妹頭', 2], ['twin', '雙馬尾', 3], ['buns2', '雙丸子', 3], ['wolf', '狼尾', 4], ['punk', '龐克頭', 5]];
 var A_HAIRS = ['#2b1d1a', '#5a3a28', '#b07a45', '#1c1c2e', '#8a4a2f', '#6d5a85', '#d9b98a', '#a33b3b', '#e8899c', '#7fa8d8', '#c9ccd2', '#9fd1b8', '#f2d16b'];
 var A_UNI = ['#c58aa0', '#2a2226', '#f4f1ee', '#9bb3d6', '#a7bd8b', '#e8b7c2', '#d6bb80', '#7d1f33', '#6d5a85'];
 // 個性：選兩種。good 為優點、bad 為缺點，都會影響經營

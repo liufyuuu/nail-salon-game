@@ -57,7 +57,7 @@ const STEP_TXT={greet:'迎賓、換鞋、洗手',check:'看甲況、討論',prep
 function advStep(from,to){const T=S.today,v=T&&T.cur;if(!v||!T.clock)return;
  {const want=MUSIC_MAP[v.ans&&v.ans.music];v.mSteps=(v.mSteps||0)+1;if(S.music&&BGM.on){if(want===S.station)v.mHit=(v.mHit||0)+1;else if(['rock','edm'].includes(S.station)&&['chill','jazz'].includes(want))v.mBad=(v.mBad||0)+1}}let m=STEP_MIN[from]||0;
  if(from==='prep'&&v.cond&&v.cond.old)m+=15;
- if(from==='design'){const N=v.nails||[];m=Math.round((50+N.reduce((a,n)=>a+DS(n).length*3+n.h.length*4+n.o.length*1.5,0))*spdM());m=clamp(m,40,95)}
+ if(from==='design'){const N=v.nails||[];m=Math.round((50+N.reduce((a,n)=>a+DS(n).length*3+n.h.length*4+n.o.length*1.5+(n.draw&&n.draw.length?6:0),0))*spdM());m=clamp(m,40,95)}
  if(from==='care'&&v.skipCare)m=0;
  if(m>0){T._tl={from:T.clock,to:T.clock+m,txt:STEP_TXT[from]||''}}
  T.clock+=m}
@@ -72,8 +72,8 @@ modal.addEventListener('click',e=>{if(e.target===modal)close()});
 
 // ================= 客人 =================
 function newRosterCust(){
- const nick=Math.random()<.25;const sn=rand(SURNAMES);
- let name;for(let k=0;k<30;k++){name=nick?rand(NICK)+' '+sn:sn+rand(GIVEN);if(!S.roster.some(c=>c.name===name))break}
+ const sn=rand(SURNAMES);
+ let name;for(let k=0;k<40;k++){const r=Math.random();name=r<.38?rand(NICK):r<.68?rand(CN_NICK):r<.8?rand(NICK)+' '+sn:sn+rand(GIVEN);if(k>25)name=rand(NICK)+' '+sn;if(!S.roster.some(c=>c.name===name))break}
  const r=Math.random();
  const c={id:S.nid++,name,skin:rand(SKINS),hair:rand(HAIRS),shirt:rand(['#f7c6cf','#c7dff0','#fbe3a8','#cfe8c5','#e2d1f0','#f9d3b4']),
   pi:rint(0,PERSONAS.length-1),ji:rint(0,JOBS.length-1),visits:0,lastSat:null,known:{},notes:[],booked:null,
@@ -99,7 +99,7 @@ function buildQueue(){
 const getC=id=>S.roster.find(c=>c.id===id);
 function makeVisit(c){
  const P=PERSONAS[c.pi],J=JOBS[c.ji];
- const types=S.limited.length===3?[['spec',.3],['wish',.24],['free',.26],['monthly',.2]]:[['spec',.36],['wish',.32],['free',.32]];
+ const types=S.limited.length===3?[['spec',.2],['wish',.15],['free',.47],['monthly',.18]]:[['spec',.25],['wish',.2],['free',.55]];
  let r=Math.random(),type='spec';for(const[t,w]of types){if(r<w){type=t;break}r-=w}
  const v={cid:c.id,type,asked:[],ans:{},flags:{},prep:{},care:{},ev:{},budget:Math.round(P.budget[0]+Math.random()*(P.budget[1]-P.budget[0])),needToilet:Math.random()<.3,
   plan:type==='free'?rand(PLANS):{s:'就想說來換個指甲～',t:[]},greet:rand(GREET)};
@@ -160,20 +160,39 @@ function designerHTML(){
  const fams=FAMILIES.filter(f=>owned('c').some(n=>I(n).fam===f.id));
  if(!fams.some(f=>f.id===D.fam))D.fam=fams[0].id;
  const icon=(it,id)=>`<svg viewBox="0 0 24 32">${nailArt(id,4,3,16,24,'#e8899c',it.kind==='d'?it.n:'單色',it.kind==='h'?[it.n]:[],it.kind==='o'?[it.n]:[])}</svg>`;
- return `<div class="stage"><button id="zoomBtn" type="button">${document.body.classList.contains('zoom')?'↩ 縮小，看店內':'🔍 放大手部'}</button><svg id="hand" viewBox="-42 6 340 236">${handSVG(D.nails,D.sel,D.idp,true)}</svg><div class="selrow"><span id="selInfo">${D.sel.every(Boolean)?'已選：全部 5 指（點一隻可單獨畫）':'已選：'+['大拇指','食指','中指','無名指','小指'].filter((_,i)=>D.sel[i]).join('、')}</span><button data-act="selall">全部選取</button></div></div>
+ return `<div class="stage"><button id="zoomBtn" type="button">${document.body.classList.contains('zoom')?'↩ 縮小，看店內':'🔍 放大手部'}</button><svg id="hand" viewBox="-42 6 340 236" style="${D.draw&&D.draw.on?'touch-action:none;cursor:crosshair':''}">${handSVG(D.nails,D.sel,D.idp,true)}</svg><div class="selrow"><span id="selInfo">${D.sel.every(Boolean)?'已選：全部 5 指（點一隻可單獨畫）':'已選：'+['大拇指','食指','中指','無名指','小指'].filter((_,i)=>D.sel[i]).join('、')}</span><button data-act="selall">全部選取</button></div></div>
+ <div class="drawbar ${D.draw&&D.draw.on?'on':''}"><button id="drawTg" class="${D.draw&&D.draw.on?'on':''}">🖌 自由畫畫 ${D.draw&&D.draw.on?'：開（直接在指甲上畫）':'：關'}</button>${D.draw&&D.draw.on?`<div class="dcols">${DRAW_COLS.map(c=>`<button data-dc="${c}" class="${D.draw.c===c?'on':''}" style="background:${c}"></button>`).join('')}</div><div class="dsz">${[[1.5,'細'],[3,'中'],[6,'粗']].map(([w,n])=>`<button data-dw="${w}" class="${D.draw.w===w?'on':''}">${n}</button>`).join('')}<button data-dact="undo">↶ 復原</button><button data-dact="clear">🗑 清除選取的指甲</button></div>`:''}</div>
  <h3>色膠 <small>· ${owned('c').length} 色</small></h3><div class="tabs">${fams.map(f=>`<button data-fam="${f.id}" class="${f.id===D.fam?'on':''}">${f.n}</button>`).join('')}</div>
  <div class="colors">${owned('c').filter(n=>I(n).fam===D.fam).map(n=>`<button class="sw" data-c="${n}"><i style="background:${I(n).h}"></i>${n}</button>`).join('')}</div>
  <h3>款式 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('d').map((n,i)=>`<button class="dz ${n!=='單色'&&D.sel.some((s,k)=>s&&DS(D.nails[k]).includes(n))?'on':''}" data-d="${n}">${icon(I(n),'pd'+i)}${n}</button>`).join('')}</div>
  <h3>手繪・特效 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('h').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].h.includes(n))?'on':''}" data-h="${n}">${icon(I(n),'ph'+i)}${n}</button>`).join('')}</div>
  <h3>飾品 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('o').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].o.includes(n))?'on':''}" data-o="${n}">${icon(I(n),'po'+i)}${n}</button>`).join('')}</div>`;
 }
+const DRAW_COLS=['#2b2b2d','#ffffff','#d9b154','#c0c4ca','#e23b4e','#ff8fb1','#7fb3e6','#6fbf8a','#9b7be0','#ff9f43'];
+if(!D.draw)D.draw={on:false,c:'#2b2b2d',w:3};
+let drawing=null;
+document.addEventListener('pointerdown',e=>{if(!D.draw||!D.draw.on)return;const hand=e.target.closest('#hand');if(!hand||!$('designer')||!$('designer').contains(hand))return;
+ const g=e.target.closest('[data-i]');if(!g)return;e.preventDefault();const i=+g.dataset.i,n=D.nails[i];ensureBase(n);
+ const loc=ev=>{const m=g.getScreenCTM();if(!m)return null;const pt=hand.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(m.inverse()),b=nailBox(i);return[+((p.x-b.nx)/b.nw).toFixed(3),+((p.y-b.ny)/b.nh).toFixed(3)]};
+ const q=loc(e);if(!q)return;const st={c:D.draw.c,w:D.draw.w,p:[q]};
+ const b=nailBox(i),path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('stroke',st.c);path.setAttribute('stroke-width',st.w*b.nw/40);path.setAttribute('fill','none');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');path.setAttribute('clip-path',`url(#cp${D.idp}${i})`);g.appendChild(path);
+ const upd=()=>path.setAttribute('d',st.p.map((p,k)=>(k?'L':'M')+(b.nx+p[0]*b.nw)+','+(b.ny+p[1]*b.nh)).join(' '));upd();
+ drawing={i,st,loc,upd};try{hand.setPointerCapture(e.pointerId)}catch(_){}},{passive:false});
+document.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault();const q=drawing.loc(e);if(!q)return;const l=drawing.st.p[drawing.st.p.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<.012)return;drawing.st.p.push(q);drawing.upd()},{passive:false});
+const endDraw=()=>{if(!drawing)return;const{i,st}=drawing;drawing=null;if(st.p.length===1)st.p.push([st.p[0][0]+.005,st.p[0][1]+.005]);const n=D.nails[i];n.draw=(n.draw||[]).concat([st]).slice(-40);D.sel=[0,0,0,0,0].map((_,k)=>k===i?1:0);refreshDesigner()};
+document.addEventListener('pointerup',endDraw);document.addEventListener('pointercancel',endDraw);
+document.addEventListener('click',e=>{const t=e.target;if(!$('designer')||!$('designer').contains(t))return;
+ if(t.closest('#drawTg')){D.draw.on=!D.draw.on;if(D.draw.on)toast('在放大的指甲上直接用手指／滑鼠畫，畫的時候不會切換指甲');return refreshDesigner()}
+ const dc=t.closest('[data-dc]');if(dc){D.draw.c=dc.dataset.dc;return refreshDesigner()}
+ const dw=t.closest('[data-dw]');if(dw){D.draw.w=+dw.dataset.dw;return refreshDesigner()}
+ const da=t.closest('[data-dact]');if(da){D.nails.forEach((n,i)=>{if(!D.sel[i]||!n.draw)return;if(da.dataset.dact==='undo')n.draw=n.draw.slice(0,-1);else n.draw=[]});return refreshDesigner()}});
 function refreshDesigner(){const el=$('designer');if(el)el.innerHTML=designerHTML();const q=$('quote');if(q)q.innerHTML=quoteHTML()}
 const ensureBase=n=>{if(!n.c)n.c=owned('c').includes('牛奶白')?'牛奶白':owned('c')[0];if(!n.ds)n.ds=DS(n);n.d=n.ds[0]||'單色'};
 function toggleLayer(k,v,max){const sn=D.nails.filter((_,i)=>D.sel[i]),all=sn.every(n=>n[k].includes(v));
  D.nails.forEach((n,i)=>{if(!D.sel[i])return;if(all)n[k]=n[k].filter(x=>x!==v);else if(!n[k].includes(v)){ensureBase(n);n[k].push(v);if(n[k].length>max)n[k].shift()}});refreshDesigner()}
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-c],[data-d],[data-h],[data-o],[data-fam],[data-act="selall"],#hand [data-i]');if(!b||!$('designer')||!$('designer').contains(b))return;
- if(b.dataset.i!=null){D.sel=[0,0,0,0,0].map((_,k)=>k===+b.dataset.i?1:0)}
+ if(b.dataset.i!=null){if(D.draw&&D.draw.on)return;D.sel=[0,0,0,0,0].map((_,k)=>k===+b.dataset.i?1:0)}
  else if(b.dataset.act==='selall')D.sel=[1,1,1,1,1];
  else if(b.dataset.fam)D.fam=b.dataset.fam;
  else if(b.dataset.c)D.nails.forEach((n,i)=>{if(D.sel[i]){n.c=b.dataset.c;if(!n.d)n.d='單色'}});
@@ -292,7 +311,7 @@ function selfSheet(brk){const T=S.today;ensureNeeds();needTick();const v=T.cur,m
  const cb=sheet.querySelector('[data-clean]');if(cb)cb.onclick=()=>{T.cleanQ=T.qi;addMin(6);toast('🧽 桌面清乾淨、工具消毒好了');after()};
  $('selfOk').onclick=()=>{if(S.anim)return toast('等美甲師走回來喔');close();if(brk){nextCustomer()}else if(S.phase==='morning')render()};
 }
-document.addEventListener('click',e=>{const z=e.target.closest('#zoomBtn');if(z){S.zoomPref=!document.body.classList.contains('zoom');document.body.classList.toggle('zoom',S.zoomPref);z.textContent=S.zoomPref?'↩ 縮小，看店內':'🔍 放大手部';save();const R=document.querySelector('.right');if(R&&S.zoomPref)R.scrollTop=0;return}});
+document.addEventListener('click',e=>{const z=e.target.closest('#zoomBtn');if(z){S.zoomPref=!document.body.classList.contains('zoom');document.body.classList.toggle('zoom',S.zoomPref);z.textContent=S.zoomPref?'↩ 縮小，看店內':'🔍 放大手部';save();const R=document.querySelector('.right'),st=document.querySelector('#designer .stage');if(R&&st&&S.zoomPref)setTimeout(()=>{R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top},30);return}});
 document.addEventListener('click',e=>{if(e.target.closest('#selfBtn')&&!document.body.classList.contains('busy'))selfSheet()});
 function timelapse(t){const m=t.to-t.from;let el=document.getElementById('lapse');if(!el){el=document.createElement('div');el.id='lapse';document.querySelector('.stagewrap').appendChild(el)}
  el.innerHTML=`<b>⏩ 縮時中</b><span>${esc(t.txt)}　+${m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分鐘'}</span>`;el.className='on';
@@ -394,7 +413,8 @@ function render(){
  if(TT&&S.phase==='serve'&&TT.cur){if(TT.lastStep&&TT.lastStep!==S.step&&TT.lastStepC===TT.cur.cid)advStep(TT.lastStep,S.step);TT.lastStep=S.step;TT.lastStepC=TT.cur.cid}
  if(TT&&S.phase==='morning'){const dn=TASKS.filter(t=>TT.tasks[t.id]).length;TT.clock=600+dn*7+(TT.selfMin||0)}
  if(TT&&['morning','serve'].includes(S.phase))needTick();
- document.body.classList.toggle('zoom',S.phase==='serve'&&S.step==='design'&&!!S.zoomPref);
+ document.body.classList.toggle('zoom',S.phase==='serve'&&S.step==='design'&&S.zoomPref!==false);
+ if(document.body.classList.contains('zoom'))setTimeout(()=>{const st=document.querySelector('#designer .stage'),R=document.querySelector('.right');if(st&&R&&!window._zoomed){window._zoomed=1;R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top}},60);else window._zoomed=0;
  renderHdr();if(TT&&TT._tl){const t=TT._tl;TT._tl=null;timelapse(t)}
  {const key=S.phase+'|'+S.step+'|'+(TT&&TT.qi);if(key!==window._lastView){window._lastView=key;const R=document.querySelector('.right');if(R)R.scrollTop=0}}
  const cv=S.today&&S.today.cur;$('scene').innerHTML=sceneSVG(S,S.phase==='serve'&&cv?getC(cv.cid):null);$('dock').innerHTML=dockHTML();renderChatDock();
@@ -410,9 +430,10 @@ function lockChips(k,list){const A=S.artist,L=lvInfo().lv;return `<div class="ta
 function artistEditor(){
  const A=S.artist,ch=(k,list,lab,fmt)=>`<div class="tabs wrapt">${list.map(o=>{const val=Array.isArray(o)?o[0]:o.n||o;return `<button data-a="${k}" data-v="${val}" class="${A[k]===val?'on':''}">${fmt?fmt(o):(Array.isArray(o)?o[1]:o.n)}</button>`}).join('')}</div>`;
  const dot=c=>`<i class="dot" style="background:${c}"></i>`;
- return `<div class="artist"><svg viewBox="0 0 80 96" class="apv">${chibi(40,90,{k:1.15,skin:A.skin,hair:A.hair,shirt:A.uni,hs:A.hs,face:1,apron:1,acc:A.acc,accC:A.accC})}</svg><div style="flex:1">
+ return `<div class="artist"><svg viewBox="0 0 80 96" class="apv">${chibi(40,90,{k:1.15,skin:A.skin,hair:A.hair,shirt:A.uni,hs:A.hs,face:1,apron:1,acc:A.acc,accC:A.accC,male:A.sex==='m'})}</svg><div style="flex:1">
  <label class="lbl">美甲師名字</label><input id="aName" maxlength="8" placeholder="例如：Alice" value="${esc(A.name||'')}">
- <label class="lbl">髮型</label>${lockChips('hs',A_STYLES)}</div></div>
+ <label class="lbl">性別</label><div class="tabs wrapt"><button data-sex="f" class="${A.sex!=='m'?'on':''}">👩 女生</button><button data-sex="m" class="${A.sex==='m'?'on':''}">👨 男生</button></div>
+ <label class="lbl">髮型</label>${lockChips('hs',A.sex==='m'?A_STYLES.filter(x=>['crew','side','mcurl','short','wolf','punk'].includes(x[0])):A_STYLES)}</div></div>
  <label class="lbl">髮色</label><div class="tabs wrapt">${A_HAIRS.map(c=>`<button data-a="hair" data-v="${c}" class="sw2 ${A.hair===c?'on':''}">${dot(c)}</button>`).join('')}</div>
  <label class="lbl">膚色</label><div class="tabs wrapt">${SKINS.map(c=>`<button data-a="skin" data-v="${c}" class="sw2 ${A.skin===c?'on':''}">${dot(c)}</button>`).join('')}</div>
  <label class="lbl">制服顏色</label><div class="tabs wrapt">${A_UNI.map(c=>`<button data-a="uni" data-v="${c}" class="sw2 ${A.uni===c?'on':''}">${dot(c)}</button>`).join('')}</div>
@@ -424,18 +445,19 @@ function artistEditor(){
 }
 function bindArtist(root,rerender){const keep=()=>{const nm=root.querySelector('#aName');if(nm)S.artist.name=nm.value.trim().slice(0,8)};
  root.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{keep();S.artist[b.dataset.a]=b.dataset.v;save();rerender()});
+ root.querySelectorAll('[data-sex]').forEach(b=>b.onclick=()=>{keep();const m=b.dataset.sex==='m';S.artist.sex=m?'m':'f';if(m&&!['crew','side','mcurl','short','wolf','punk'].includes(S.artist.hs))S.artist.hs='side';if(!m&&['crew','side','mcurl'].includes(S.artist.hs))S.artist.hs='bun';save();rerender()});
  root.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.acc;let L=S.artist.acc.filter(x=>x!==k);if(L.length===S.artist.acc.length){if(k==='cat')L=L.filter(x=>x!=='band');if(k==='band')L=L.filter(x=>x!=='cat');L.push(k);if(L.length>3)L.shift()}S.artist.acc=L;save();rerender()});
  root.querySelectorAll('[data-pers]').forEach(b=>b.onclick=()=>{keep();const n=b.dataset.pers;let P=S.artist.pers.filter(x=>x!==n);
   if(P.length===S.artist.pers.length){const bad=A_CONFLICT.find(c=>c.includes(n)&&P.some(x=>c.includes(x)&&x!==n));if(bad){P=P.filter(x=>!bad.includes(x));toast(`「${n}」和「${bad.find(x=>x!==n)}」不能同時選`)}P.push(n);if(P.length>2)P.shift()}
   if(!P.length)P=[n];S.artist.pers=P;save();rerender()})}
 function artistView(){
- open(`<h2>👩‍🎨 美甲師設定</h2><div class="sub">外表隨時可以改；個性和擅長風格會影響經營</div><div id="aed">${artistEditor()}</div><button class="big" id="aok">完成</button>`);
+ open(`<h2>🧑‍🎨 美甲師設定</h2><div class="sub">外表隨時可以改；個性和擅長風格會影響經營</div><div id="aed">${artistEditor()}</div><button class="big" id="aok">完成</button>`);
  const re=()=>{$('aed').innerHTML=artistEditor();bindArtist($('aed'),re)};bindArtist($('aed'),re);
  $('aok').onclick=()=>{const nm=$('aName');if(nm)S.artist.name=nm.value.trim().slice(0,8);save();close();render()};
 }
 function renderSetup(){
  $('main').innerHTML=`<div class="card"><h2>歡迎開店 💅</h2><p>你在街邊頂下一間小店面，手上有 <b>NT$30,000</b> 開店資金。設備都是前任老闆留下的二手貨，該修就修、該換就換。</p>
- <label class="lbl">店名</label><input id="storeName" maxlength="12" placeholder="例如：哩賀美甲" value="${esc(S.store||'')}"><h3>👩‍🎨 你的美甲師</h3><div id="aed">${artistEditor()}</div>
+ <label class="lbl">店名</label><input id="storeName" maxlength="12" placeholder="例如：哩賀美甲" value="${esc(S.store||'')}"><h3>🧑‍🎨 你的美甲師</h3><div id="aed">${artistEditor()}</div>
  <p class="small">每個月要先設計 3 款「月限定款」並定價，客人會從中挑選。</p><button class="big" id="go">開始設計本月限定款</button></div>`;
  const re=()=>{const sn=$('storeName').value;$('aed').innerHTML=artistEditor();bindArtist($('aed'),re);$('storeName').value=sn};bindArtist($('aed'),re);
  $('go').onclick=()=>{const nm=$('aName');if(nm)S.artist.name=nm.value.trim().slice(0,8);S.store=($('storeName').value.trim()||'我的美甲店').slice(0,12);S.phase='limited';S.limDraft=0;S.limited=[];D.nails=Array.from({length:5},()=>blank('杏仁'));D.sel=[1,1,1,1,1];save();render()};
@@ -678,10 +700,11 @@ async function runPrep(){
 function billOf(v,N){
  const lines=[];
  if(v.type==='monthly')lines.push([`限定款「${S.limited[v.lim].name}」`,S.limited[v.lim].price]);
- else{const plain=N.every(n=>!DS(n).length&&!n.h.length&&!n.o.length);
+ else{const plain=N.every(n=>!DS(n).length&&!n.h.length&&!n.o.length&&!(n.draw&&n.draw.length));
   if(plain)lines.push(['單色凝膠',800]);else{lines.push(['造型凝膠基本',900]);
    const dz=N.reduce((a,n)=>a+DS(n).length,0),hd=N.reduce((a,n)=>a+n.h.length,0),dc=N.reduce((a,n)=>a+n.o.length,0);
-   if(dz)lines.push([`款式加價 ×${dz}`,dz*60]);if(hd)lines.push([`手繪 ×${hd}`,hd*80]);if(dc)lines.push([`飾品 ×${dc}`,dc*40])}}
+   if(dz)lines.push([`款式加價 ×${dz}`,dz*60]);if(hd)lines.push([`手繪 ×${hd}`,hd*80]);if(dc)lines.push([`飾品 ×${dc}`,dc*40])}
+  const fd=N.filter(n=>n.draw&&n.draw.length).length;if(fd)lines.push([`自由彩繪 ×${fd} 指`,fd*100])}
  if(v.prep.remove&&v.cond.old)lines.push(['卸甲',300]);if(v.prep.build)lines.push(['甲面補強',200]);
  return{lines,total:lines.reduce((a,l)=>a+l[1],0)};
 }
@@ -710,6 +733,7 @@ function finishVisit(){
  if(v.festWant){if(festHit){extra+=8;setTimeout(()=>toast(`${FE?FE.ic:'🎉'} ${c.name}：「好有節日氣氛！太可愛了～」`),2200)}else extra-=4}else if(festHit)extra+=2;
  if(allIt.some(x=>I(x)&&I(x).t&&I(x).t.includes(SEA.tag)))extra+=2;
  v.festHit=festHit;
+ {const fd=v.nails.filter(n=>n.draw&&n.draw.length).length;if(fd&&(v.type==='free'||v.type==='wish')){extra+=Math.min(5,fd*1.5);if(fd>=2)setTimeout(()=>toast(`🖌 ${c.name}：「這個手繪好特別，是你自己畫的嗎！」`),2800)}else if(fd&&v.type==='spec')extra-=2}
  if(T.needs){const N=T.needs;extra-=(N.water>=80?3:0)+(N.food>=80?4:0)+(N.wc>=80?4:0)}
  const over=v.bill.total/v.budget;if(over>1.4)extra-=15;else if(over>1.15)extra-=8;
  const svcSum=svc.reduce((a,s)=>a+s[1],0);
