@@ -160,7 +160,7 @@ function designerHTML(){
  const fams=FAMILIES.filter(f=>owned('c').some(n=>I(n).fam===f.id));
  if(!fams.some(f=>f.id===D.fam))D.fam=fams[0].id;
  const icon=(it,id)=>`<svg viewBox="0 0 24 32">${nailArt(id,4,3,16,24,'#e8899c',it.kind==='d'?it.n:'單色',it.kind==='h'?[it.n]:[],it.kind==='o'?[it.n]:[])}</svg>`;
- return `<div class="stage"><button id="zoomBtn" type="button">${document.body.classList.contains('zoom')?'↩ 縮小，看店內':'🔍 放大手部'}</button><svg id="hand" viewBox="-42 6 340 236" style="${D.draw&&D.draw.on?'touch-action:none;cursor:crosshair':''}">${handSVG(D.nails,D.sel,D.idp,true)}</svg><div class="selrow"><span id="selInfo">${D.sel.every(Boolean)?'已選：全部 5 指（點一隻可單獨畫）':'已選：'+['大拇指','食指','中指','無名指','小指'].filter((_,i)=>D.sel[i]).join('、')}</span><button data-act="selall">全部選取</button></div></div>
+ return `<div class="stage">${zoomBtnHTML()}<svg id="hand" viewBox="-42 6 340 236" style="${D.draw&&D.draw.on?'touch-action:none;cursor:crosshair':''}">${handSVG(D.nails,D.sel,D.idp,true)}</svg><div class="selrow"><span id="selInfo">${D.sel.every(Boolean)?'已選：全部 5 指（點一隻可單獨畫）':'已選：'+['大拇指','食指','中指','無名指','小指'].filter((_,i)=>D.sel[i]).join('、')}</span><button data-act="selall">全部選取</button></div></div>
  <div class="drawbar ${D.draw&&D.draw.on?'on':''}"><button id="drawTg" class="${D.draw&&D.draw.on?'on':''}">🖌 自由畫畫 ${D.draw&&D.draw.on?'：開（直接在指甲上畫）':'：關'}</button>${D.draw&&D.draw.on?`<div class="dcols">${DRAW_COLS.map(c=>`<button data-dc="${c}" class="${D.draw.c===c?'on':''}" style="background:${c}"></button>`).join('')}</div><div class="dsz">${[[1.5,'細'],[3,'中'],[6,'粗']].map(([w,n])=>`<button data-dw="${w}" class="${D.draw.w===w?'on':''}">${n}</button>`).join('')}<button data-dact="undo">↶ 復原</button><button data-dact="clear">🗑 清除選取的指甲</button></div>`:''}</div>
  <h3>色膠 <small>· ${owned('c').length} 色</small></h3><div class="tabs">${fams.map(f=>`<button data-fam="${f.id}" class="${f.id===D.fam?'on':''}">${f.n}</button>`).join('')}</div>
  <div class="colors">${owned('c').filter(n=>I(n).fam===D.fam).map(n=>`<button class="sw" data-c="${n}"><i style="background:${I(n).h}"></i>${n}</button>`).join('')}</div>
@@ -311,7 +311,7 @@ function selfSheet(brk){const T=S.today;ensureNeeds();needTick();const v=T.cur,m
  const cb=sheet.querySelector('[data-clean]');if(cb)cb.onclick=()=>{T.cleanQ=T.qi;addMin(6);toast('🧽 桌面清乾淨、工具消毒好了');after()};
  $('selfOk').onclick=()=>{if(S.anim)return toast('等美甲師走回來喔');close();if(brk){nextCustomer()}else if(S.phase==='morning')render()};
 }
-document.addEventListener('click',e=>{const z=e.target.closest('#zoomBtn');if(z){S.zoomPref=!document.body.classList.contains('zoom');document.body.classList.toggle('zoom',S.zoomPref);z.textContent=S.zoomPref?'↩ 縮小，看店內':'🔍 放大手部';save();const R=document.querySelector('.right'),st=document.querySelector('#designer .stage');if(R&&st&&S.zoomPref)setTimeout(()=>{R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top},30);return}});
+document.addEventListener('click',e=>{const z=e.target.closest('#zoomBtn');if(z){S.zoomPref=!document.body.classList.contains('zoom');document.body.classList.toggle('zoom',S.zoomPref);z.textContent=S.zoomPref?'↩ 縮小，看店內':'🔍 放大手部';save();const R=document.querySelector('.right'),st=document.querySelector('.right .stage');if(R&&st&&S.zoomPref)setTimeout(()=>{R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top},30);return}});
 document.addEventListener('click',e=>{if(e.target.closest('#selfBtn')&&!document.body.classList.contains('busy'))selfSheet()});
 function timelapse(t){const m=t.to-t.from;let el=document.getElementById('lapse');if(!el){el=document.createElement('div');el.id='lapse';document.querySelector('.stagewrap').appendChild(el)}
  el.innerHTML=`<b>⏩ 縮時中</b><span>${esc(t.txt)}　+${m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分鐘'}</span>`;el.className='on';
@@ -413,10 +413,10 @@ function render(){
  if(TT&&S.phase==='serve'&&TT.cur){if(TT.lastStep&&TT.lastStep!==S.step&&TT.lastStepC===TT.cur.cid)advStep(TT.lastStep,S.step);TT.lastStep=S.step;TT.lastStepC=TT.cur.cid}
  if(TT&&S.phase==='morning'){const dn=TASKS.filter(t=>TT.tasks[t.id]).length;TT.clock=600+dn*7+(TT.selfMin||0)}
  if(TT&&['morning','serve'].includes(S.phase))needTick();
- document.body.classList.toggle('zoom',S.phase==='serve'&&S.step==='design'&&S.zoomPref!==false);
- if(document.body.classList.contains('zoom'))setTimeout(()=>{const st=document.querySelector('#designer .stage'),R=document.querySelector('.right');if(st&&R&&!window._zoomed){window._zoomed=1;R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top}},60);else window._zoomed=0;
+ document.body.classList.toggle('zoom',S.phase==='serve'&&['check','prep','design','cure','care'].includes(S.step)&&S.zoomPref!==false);
+ if(document.body.classList.contains('zoom'))setTimeout(()=>{const st=document.querySelector('.right .stage'),R=document.querySelector('.right');if(st&&R&&!window._zoomed){window._zoomed=1;R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top}},60);else window._zoomed=0;
  renderHdr();if(TT&&TT._tl){const t=TT._tl;TT._tl=null;timelapse(t)}
- {const key=S.phase+'|'+S.step+'|'+(TT&&TT.qi);if(key!==window._lastView){window._lastView=key;const R=document.querySelector('.right');if(R)R.scrollTop=0}}
+ {const key=S.phase+'|'+S.step+'|'+(TT&&TT.qi);if(key!==window._lastView){window._lastView=key;window._zoomed=0;const R=document.querySelector('.right');if(R)R.scrollTop=0}}
  const cv=S.today&&S.today.cur;$('scene').innerHTML=sceneSVG(S,S.phase==='serve'&&cv?getC(cv.cid):null);$('dock').innerHTML=dockHTML();renderChatDock();
  const ph=S.phase;
  if(ph==='setup')return renderSetup();
@@ -566,13 +566,25 @@ const WALK_TO={open:[62,188],ac:[300,186],air:[54,186],steril:[312,186],post:[25
 function artistWalk(id,after){if(S.anim)return;const w=WALK_TO[id];if(!w){if(after)after();return}
  const ms=FAST()?1100:2600;S.anim={kind:'awalk',to:[w[0],w[1]],txt:w[2]||'',fade:!!w[3],ms};const cv=S.today&&S.today.cur;$('scene').innerHTML=sceneSVG(S,cv&&S.step!=='break'?getC(cv.cid):null);document.body.classList.add('busy');
  clearTimeout(animT);animT=setTimeout(()=>{S.anim=null;document.body.classList.remove('busy');const c2=S.today&&S.today.cur;$('scene').innerHTML=sceneSVG(S,c2&&S.step!=='break'?getC(c2.cid):null);if(after)after()},ms)}
-function checkFX(){
- const xs=FING.slice(1).map(f=>f.x+f.w/2);
- return `<g><animateTransform attributeName="transform" type="translate" values="${[-20,...xs.map(x=>x-150),200].map(x=>x+' 0').join(';')}" dur="2.1s" fill="freeze"/><circle cx="150" cy="70" r="20" fill="#fff" fill-opacity=".25" stroke="#45343a" stroke-width="3"/><path d="M164,84 L182,104" stroke="#45343a" stroke-width="6" stroke-linecap="round"/><circle cx="143" cy="63" r="5" fill="#fff" opacity=".7"/></g>`+
-  xs.map((x,i)=>`<text x="${x}" y="40" font-size="14" text-anchor="middle" opacity="0">✨<animate attributeName="opacity" values="0;1;0" dur=".6s" begin="${.35+i*.4}s" fill="freeze"/></text>`).join('')+
-  `<text x="130" y="232" font-size="15" text-anchor="middle" fill="#6b4ea3" font-weight="700" opacity="0">檢查邊緣、修整細節…<animate attributeName="opacity" values="0;1;1;0" dur="2.2s" fill="freeze"/></text>`;
-}
-function careFX(k){
+function nailPos(i){const b=nailBox(i);return{x:270-(b.nx+b.nw/2),y:248-(b.ny+b.nh/2),tip:248-b.ny,base:248-(b.ny+b.nh),w:b.nw}}
+function zoomBtnHTML(){return `<button id="zoomBtn" type="button">${document.body.classList.contains('zoom')?'↩ 縮小，看店內':'🔍 放大手部'}</button>`}
+function checkFX(){const P=[1,2,3,4].map(nailPos);
+ return `<g><animateTransform attributeName="transform" type="translate" values="${[-30,...P.map(p=>p.x-130),190].map(x=>x+' 0').join(';')}" dur="2.1s" fill="freeze"/><circle cx="130" cy="${P[1].y}" r="20" fill="#fff" fill-opacity=".25" stroke="#45343a" stroke-width="3"/><path d="M144,${P[1].y-14} L162,${P[1].y-34}" stroke="#45343a" stroke-width="5" stroke-linecap="round"/></g>`+
+  P.map((p,i)=>`<text x="${p.x}" y="${p.tip+16}" font-size="14" text-anchor="middle" opacity="0">✨<animate attributeName="opacity" values="0;1;0" dur=".6s" begin="${.35+i*.4}s" fill="freeze"/></text>`).join('')+
+  `<text x="130" y="238" font-size="15" text-anchor="middle" fill="#6b4ea3" font-weight="700" opacity="0">檢查邊緣、修整細節…<animate attributeName="opacity" values="0;1;1;0" dur="2.2s" fill="freeze"/></text>`}
+function prepFX(k){const P=[0,1,2,3,4].map(nailPos),T={remove:['🧴','卸甲中…'],cuticle:['🪄','推甘皮、去角質…'],shape:['💅','修甲型…'],buff:['🧽','甲面打磨…'],build:['🧪','甲面補強…']}[k]||['💅',''];
+ const xs=P.map(p=>p.x).sort((a,b)=>a-b),y=P[2].y;
+ return `<g id="pfx"><text font-size="22" text-anchor="middle" x="0" y="${y+8}"><animateTransform attributeName="transform" type="translate" values="${xs.map(x=>x+' 0').join(';')}" dur="1.2s" repeatCount="indefinite"/>${T[0]}</text>`+
+  [0,1,2,3,4,5].map(q=>`<circle cx="${xs[q%5]}" cy="${y+18}" r="1.6" fill="#e8d8cf"><animate attributeName="cy" values="${y+14};${y+40}" dur=".9s" begin="${q*.2}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0" dur=".9s" begin="${q*.2}s" repeatCount="indefinite"/></circle>`).join('')+
+  `<rect x="60" y="222" width="140" height="22" rx="11" fill="#45343a" opacity=".85"/><text x="130" y="237" font-size="12.5" text-anchor="middle" fill="#fff" font-weight="700">${T[1]}</text></g>`}
+function cureFX(ms){const d=(ms/1000).toFixed(2);
+ return `<g id="cfx"><path d="M-30,20 Q130,-70 290,20 L290,40 Q130,-46 -30,40Z" fill="#d9d2e9" stroke="#a99bc9"/><rect x="-30" y="0" width="320" height="248" fill="#a87bff" opacity="0"><animate attributeName="opacity" values="0;.22;.14;.22;0" dur="${d}s" fill="freeze"/></rect>
+ <rect x="80" y="214" width="100" height="26" rx="13" fill="#45343a" opacity=".88"/><text x="130" y="232" font-size="13" text-anchor="middle" fill="#fff" font-weight="700">💡 照燈中</text></g>`}
+function careFX(k){if(!k)return '';
+ if(k==='all')return careFX('oil')+`<g opacity="0"><animate attributeName="opacity" values="0;1" begin="1.6s" dur=".1s" fill="freeze"/>${careFX('massage').replace(/begin="([\d.]+)s"/g,(m,x)=>`begin="${(+x+1.6).toFixed(2)}s"`)}</g>`;
+ if(k==='oil')return [0,1,2,3,4].map(i=>{const p=nailPos(i),y0=p.base-22,y1=p.base+6;return `<g><g opacity="0"><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.8;1" dur=".55s" begin="${i*.28}s" fill="freeze"/><rect x="${p.x-4}" y="${y0-26}" width="8" height="16" rx="2" fill="#f2d16b" stroke="#c9a23a"/><rect x="${p.x-2.5}" y="${y0-10}" width="5" height="10" rx="2" fill="#fff" stroke="#ddd"/></g><circle cx="${p.x}" cy="${y0}" r="3.2" fill="#f2d16b" opacity="0"><animate attributeName="opacity" values="0;1;1" dur=".1s" begin="${i*.28+.12}s" fill="freeze"/><animate attributeName="cy" from="${y0}" to="${y1}" dur=".35s" begin="${i*.28+.12}s" fill="freeze"/><animate attributeName="r" values="3.2;3.2;7" keyTimes="0;.8;1" dur=".5s" begin="${i*.28+.12}s" fill="freeze"/><animate attributeName="opacity" values="1;0" dur=".5s" begin="${i*.28+.5}s" fill="freeze"/></circle><ellipse cx="${p.x}" cy="${y1}" rx="12" ry="5" fill="#fff6c9" opacity="0"><animate attributeName="opacity" values="0;.8;.4" dur=".6s" begin="${i*.28+.45}s" fill="freeze"/></ellipse></g>`}).join('')+`<text x="130" y="238" font-size="16" text-anchor="middle" fill="#9a6a12" font-weight="700" opacity="0">指緣油滋潤～<animate attributeName="opacity" values="0;1;1;0" dur="1.8s" begin=".2s" fill="freeze"/></text>`;
+ return `<g transform="translate(0 -140)">`+careFX0(k).split('<text x="130" y="40"').join('<text x="130" y="378"')+`</g>`}
+function careFX0(k){
  if(!k)return '';
  const tips=FING.map((f,i)=>{const nw=f.w*.74,nh=f.w*1.14,nx=f.x+(f.w-nw)/2,ny=f.y+7;return{rot:f.r?`rotate(${f.r} ${f.x+f.w/2} ${f.y+f.h})`:'',cx:nx+nw/2,y0:ny-22,y1:ny+nh*.9}});
  if(k==='all')return careFX('oil')+`<g opacity="0"><animate attributeName="opacity" values="0;1" begin="1.6s" dur=".1s" fill="freeze"/>${careFX('massage').replace(/begin="([\d.]+)s"/g,(m,x)=>`begin="${(+x+1.6).toFixed(2)}s"`)}</g>`;
@@ -624,7 +636,7 @@ function renderServe(){
  if(st==='check'){
   const N=Array.from({length:5},()=>({c:null,d:null,h:[],o:[],old:v.cond.old,cut:v.cond.cut,thin:v.cond.thin,sh:'圓形'}));
   const PREP=[['remove','卸甲','有舊甲才需要（+NT$300）'],['cuticle','推甘皮、去角質','甘皮多的時候'],['shape','修甲型','每次都要'],['buff','甲面打磨','上膠前都要'],['build','甲面補強','甲面薄的時候（+NT$200）']];
-  h+=`<div class="card"><p class="small">仔細看她的指甲狀況，選擇需要的前置處理：</p><div class="stage"><svg viewBox="-42 6 340 236" class="bighand">${handSVG(N,null,'ck',false)}</svg></div>
+  h+=`<div class="card"><p class="small">仔細看她的指甲狀況，選擇需要的前置處理：</p><div class="stage">${zoomBtnHTML()}<svg viewBox="-42 6 340 236" class="bighand">${handSVG(N,null,'ck',false)}</svg></div>
   <div class="checks">${PREP.map(([k,n,d])=>k==='shape'||k==='buff'?'':`<label class="chk"><input type="checkbox" data-p="${k}" ${v.prep[k]?'checked':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}<div class="auto">✓ 修甲型、甲面打磨每次都會做（已自動勾選）</div></div>
   <label class="lbl">甲型</label>${v.shapeAsked||c.known.shape?`<div class="chat"><div class="log">${v.shapeAsked?`<div class="q">甲型想要什麼形狀呢？</div><div class="a">${c.shapeAny?'都可以～你覺得哪個適合我？':`我想要${esc(c.shape)}的～`}</div>`:`<div class="a">📒 熟客卡：她都做${esc(c.shape)}</div>`}</div></div><div class="tabs" id="shapes">${SHAPES.map(s=>`<button data-s="${s}" class="${v.shape===s?'on':''}">${s}</button>`).join('')}</div>`:`<button class="askbtn" id="askShape">💬 問她：甲型想要什麼形狀？</button>`}
   <button class="big" id="next">開始處理 →</button></div>`;
@@ -633,7 +645,7 @@ function renderServe(){
   if($('askShape'))$('askShape').onclick=()=>{v.shapeAsked=1;c.known.shape=1;if(!c.shapeAny)v.shape=c.shape;save();renderServe()};
   if($('shapes'))$('shapes').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;v.shape=b.dataset.s;$('shapes').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))};
   $('next').onclick=()=>{if(!v.shapeAsked&&!c.known.shape){toast('先問客人想要什麼甲型喔');return}if(!v.shape){toast('選一個甲型');return}if(c.trait==='phone'&&!v.ev.phone){v.ev.phone='ask';return phoneEvent()}S.step='prep';save();render();runPrep()};return}
- if(st==='prep'){h+=`<div class="card"><h3 style="margin-top:0">前置處理中…</h3><div id="prepList"></div></div>`;$('main').innerHTML=h;return}
+ if(st==='prep'){const NP=Array.from({length:5},()=>({c:null,d:null,h:[],o:[],old:v.cond.old,cut:v.cond.cut,thin:v.cond.thin,sh:v.shape||'圓形'}));h+=`<div class="card"><h3 style="margin-top:0">前置處理中…</h3><div class="stage">${zoomBtnHTML()}<svg viewBox="-42 6 340 236" class="bighand">${handSVG(NP,null,'pp',false)}</svg></div><div id="prepList"></div></div>`;$('main').innerHTML=h;return}
  if(st==='design'){
   if(!v.t0){v.t0=Date.now();D.nails=Array.from({length:5},()=>blank(v.shape));D.sel=[1,1,1,1,1];D.idp='h'}
   if(v.type==='monthly')h+=`<div class="card small">客人選的限定款：<svg viewBox="-42 6 340 236" class="minihand">${handSVG(v.target.map(n=>({...n,sh:v.shape})),null,'lt',false)}</svg></div>`;
@@ -642,19 +654,19 @@ function renderServe(){
   $('next').onclick=()=>{if(!D.nails.some(n=>n.c)){toast('還沒上色喔');return}v.nails=JSON.parse(JSON.stringify(D.nails));v.secs=(Date.now()-v.t0)/1000;S.step='cure';save();render()};return}
  if(st==='cure'){
   h+=`<div class="card"><p class="small">設計好了！照燈後順便檢查邊緣、做最後修整。${S.broken.lamp?'<b class="warn">燈壞了，可能照不乾！</b>':`（${EQ('lamp').tiers[S.eq.lamp][0]}）`}</p>
-  <div class="stage"><svg viewBox="-42 6 340 236" class="bighand">${handSVG(v.nails,null,'cu',false)}${v.checking?checkFX():''}</svg></div>
+  <div class="stage">${zoomBtnHTML()}<svg viewBox="-42 6 340 236" class="bighand">${handSVG(v.nails,null,'cu',false)}${v.checking?checkFX():''}</svg></div>
   <button class="big" id="cureBtn">💡 照燈＋檢查修整</button></div>`;
   $('main').innerHTML=h;
   $('cureBtn').onclick=()=>{if(S.anim||document.body.classList.contains('busy'))return;
    const k=FAST()?.45:1,secs=Math.max(.8,k*spdM()*(HP('完美主義')?1.2:1)*eff('lamp','cure',2)*(S.broken.lamp?1.8:1)*1.2);
-   S.curing=1;S.anim={kind:'cure',ms:secs*1000};$('scene').innerHTML=sceneSVG(S,c);S.anim=null;document.body.classList.add('busy');$('cureBtn').textContent='照燈中…';
+   S.curing=1;S.anim={kind:'cure',ms:secs*1000};$('scene').innerHTML=sceneSVG(S,c);S.anim=null;{const bh=document.querySelector('.right .bighand');if(bh)bh.insertAdjacentHTML('beforeend',cureFX(secs*1000))}document.body.classList.add('busy');$('cureBtn').textContent='照燈中…';
    setTimeout(()=>{S.curing=0;$('scene').innerHTML=sceneSVG(S,c);
     if(S.broken.lamp&&Math.random()<.35){document.body.classList.remove('busy');toast('😱 沒照乾，黏黏的…再按一次重照');v.uncured=(v.uncured||0)+1;save();render();return}
     v.cured=1;v.checking=1;renderServe();v.checking=0;document.body.classList.add('busy');$('cureBtn').textContent='檢查修整中…';
     setTimeout(()=>{document.body.classList.remove('busy');toast('✨ 照好了，邊緣也修乾淨了');if(c.trait==='picky'&&!v.ev.picky){v.ev.picky='ask';return pickyEvent()}S.step='care';save();render()},FAST()?900:2200)},secs*1000)};return}
  if(st==='care'){
   const anim=v.careAnim||'';
-  h+=`<div class="card"><p class="small">最後的保養，客人會記得這些小細節：</p><div class="stage"><svg viewBox="-42 6 340 236" class="bighand">${handSVG(v.nails,null,'ca',false)}${careFX(anim)}</svg></div>
+  h+=`<div class="card"><p class="small">最後的保養，客人會記得這些小細節：</p><div class="stage">${zoomBtnHTML()}<svg viewBox="-42 6 340 236" class="bighand">${handSVG(v.nails,null,'ca',false)}${careFX(anim)}</svg></div>
   <button class="big" id="careBtn" ${v.cared?'style="display:none"':''}>💆 指緣油＋護手霜＋按摩</button><button class="big ghost" id="next" ${v.cared?'':'style="display:none"'}>完成，去結帳 →</button><button class="skip" id="skipCare" ${v.cared?'style="display:none"':''}>略過保養</button></div>`;
   $('main').innerHTML=h;v.careAnim='';
   $('careBtn').onclick=()=>{if(document.body.classList.contains('busy'))return;v.care={oil:1,cream:1,massage:1};v.cared=1;v.careAnim='all';save();renderServe();document.body.classList.add('busy');setTimeout(()=>{document.body.classList.remove('busy')},FAST()?1200:3200)};
@@ -687,8 +699,11 @@ async function runPrep(){
  const v=S.today.cur,list=[['remove','卸甲'],['cuticle','推甘皮、去角質'],['shape','修甲型'],['buff','甲面打磨'],['build','甲面補強']].filter(([k])=>v.prep[k]);
  const mult=(FAST()?.4:1)*spdM()*(HP('細心')?1.1:1)*eff('drill','prep',1)*eff('cabinet','prep',1)*eff('dust','prep',1)*(S.today.tidy?.9:1)*(S.broken.drill?1.5:1)*(v.ev.phone==='ask'?1.3:1);
  const box=$('prepList');box.innerHTML=list.map(([k,n])=>`<div class="layer"><span>${n}</span><b class="bar"><i id="pp${k}"></i></b></div>`).join('')||'<p class="small">（什麼都沒處理…）</p>';
- for(const[k]of list){const bar=$('pp'+k),secs=(k==='remove'?1.6:.8)*mult,t0=performance.now();
-  await new Promise(res=>{const f=now=>{const p=Math.min(1,(now-t0)/(secs*1000));if(bar)bar.style.width=p*100+'%';p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+ const bh=document.querySelector('.right .bighand');
+ for(const[k]of list){const bar=$('pp'+k),secs=(k==='remove'?1.6:.8)*mult,t0=performance.now();if(bh){const o=bh.querySelector('#pfx');if(o)o.remove();bh.insertAdjacentHTML('beforeend',prepFX(k))}
+  await new Promise(res=>{const f=now=>{const p=Math.min(1,(now-t0)/(secs*1000));if(bar)bar.style.width=p*100+'%';p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)});
+  if(k==='remove'&&bh){const N=Array.from({length:5},()=>({c:null,d:null,h:[],o:[],cut:v.cond.cut&&!v.prep.cuticle,thin:v.cond.thin,sh:v.shape||'圓形'}));bh.innerHTML=handSVG(N,null,'ck2',false)}}
+ {const bh2=document.querySelector('.right .bighand');if(bh2){const o=bh2.querySelector('#pfx');if(o)o.remove()}}
  // 評估
  const C=v.cond,need={remove:!!C.old,cuticle:C.cut,shape:true,buff:true,build:C.thin};let ok=0;const miss=[];
  Object.keys(need).forEach(k=>{if(!!v.prep[k]===need[k])ok++;else miss.push(k)});
