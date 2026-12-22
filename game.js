@@ -520,7 +520,7 @@ function renderMorning(){
  $('main').innerHTML=`<div class="card"><h2>☀️ 開店前準備</h2><p class="small">直接點上面店裡發亮「!」的東西來準備開店，清單可以從畫面左上角展開。</p>${evs}${log?`<div class="logs">${log}</div>`:''}
  <button class="big" id="openShop" ${can?'':'disabled'}>${can?'開門營業 🔓':`還差：${TASKS.filter(t=>t.req&&!T.tasks[t.id]).map(t=>t.t).join('、')}`}</button></div>`;
  $('main').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>doEvent(+b.dataset.ev,b.dataset.do));
- $('openShop').onclick=()=>{T.queue=buildQueue();T.qi=0;T.clock=Math.max(T.clock||OPEN_T,OPEN_T);const gap=T.queue.length<=3?200:160;T.appt=T.queue.map((_,i)=>OPEN_T+i*gap);S.phase='serve';genChores();if(T.story)setTimeout(()=>toast(T.story),1400);nextCustomer()};
+ $('openShop').onclick=()=>{T.queue=buildQueue();T.qi=0;T.clock=Math.max(T.clock||OPEN_T,OPEN_T);const gap=180;T.appt=T.queue.map((_,i)=>OPEN_T+i*gap);S.phase='serve';genChores();if(T.story)setTimeout(()=>toast(T.story),1400);nextCustomer()};
 }
 function doTask(id){
  const T=S.today;if(T.tasks[id])return;
