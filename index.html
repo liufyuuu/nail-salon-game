@@ -315,12 +315,13 @@ body.zoom .bighand{width:100%;max-height:44vh;max-height:44dvh;display:block;mar
 #lkPrev{position:fixed;left:10px;right:10px;bottom:14px;max-width:560px;margin:0 auto;z-index:99990;display:none;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:2px solid var(--accent);border-radius:16px;padding:10px 12px;box-shadow:0 8px 24px rgba(60,30,40,.25)}
 #lkPrev small{display:block;color:var(--mute);font-size:12px}#lkPrev .row{display:flex;gap:6px;flex:none}#lkPrev button{border-radius:999px;padding:8px 14px;font-weight:700;border:1.5px solid #f3dfe4;background:#fff}#lkPrev #lpYes{background:var(--accent);color:#fff;border-color:var(--accent)}#lkPrev #lpYes:disabled{opacity:.5}
 .reqbar{background:#fff8f9;border:1.5px solid #f3dfe4;border-radius:12px;padding:6px 10px;margin:0 0 6px;font-size:13px}.reqbar .rq1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.reqbar .rq2{margin-top:2px;color:#3a2a30;line-height:1.45}.reqbar .rq3{margin-top:2px;color:#8a7479;font-size:12px}
-.stage .reqbar~#zoomBtn{top:auto;bottom:6px}
+.stage .reqbar~#zoomBtn{position:static;display:block;margin:6px 8px 0 auto;padding:5px 12px;font-size:12px}
 .stage #quote{margin:0 0 4px}
 .rqchat{margin-top:6px;width:100%;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:10px;padding:6px;font-weight:700;font-size:13px}
 .adj{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.adjrow{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 1px 4px rgba(160,85,106,.1)}.adjrow b{display:block;font-size:13px;margin-bottom:6px}.adjrow .dcols button.orig{width:auto;padding:0 8px;border-radius:12px;background:#fff;font-size:12px;border:1.5px solid #ddd}.adjrow .dcols button.orig.on{border-color:var(--accent)}
 .nmrow{display:flex;gap:6px;align-items:center}.nmrow input{flex:1;min-width:0}.dice{flex:none;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:10px;padding:8px 10px;font-weight:700;white-space:nowrap}
 .item.dim{opacity:.55}.pvhand{background:#fff7f9;border-radius:16px;padding:6px;margin:8px 0}.pvhand svg{width:100%;display:block;max-height:300px}.pvsw{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.pvsw i{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.2)}.pvrow{display:flex;gap:8px}.pvrow .big{flex:1;margin-top:6px}.pvcmp em{font-style:normal;font-weight:800}.pvscene{border-radius:14px;overflow:hidden;margin:8px 0}.pvscene svg{width:100%;display:block}
+.selrow button[data-act=selall]{border:1.5px solid var(--accent);color:var(--accent);font-weight:700}
 </style>
 <div id="toast"></div>
 <div id="modal"><div id="sheet"></div></div>
