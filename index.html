@@ -47,7 +47,7 @@ input{font:inherit;font-size:16px}
 </style>
 <div class="wrap"><div class="layout"><div class="left">
 <div id="hdr"></div>
-<div id="tools"><button data-tool="tut">📖 教學</button><button data-tool="fb">🐞 回報</button><button data-tool="music">🎵 音樂：關</button><button data-tool="fast">⏩ 快速：關</button><button data-tool="artist">👩‍🎨 美甲師</button><button data-tool="event">🎉 活動</button><button data-tool="look">🏠 店面風格</button><button data-tool="eq">🛠 設備</button><button data-tool="mat">🎨 材料</button><button data-tool="feed">🧵 評價</button><button data-tool="roster">📒 熟客</button><button data-tool="report">📊 月報</button><button data-tool="rank">🏆 排行</button><button data-tool="save">💾 存檔</button><button data-tool="reset">↺ 重來</button><span id="cloudSt" class="cst"></span></div>
+<div id="tools"><button data-tool="tut">📖 教學</button><button data-tool="fb">🐞 回報</button><button data-tool="music">🎵 音樂：關</button><button data-tool="fast">⏩ 快速：關</button><button data-tool="artist">👩‍🎨 美甲師</button><button data-tool="event">🎉 活動</button><button data-tool="trip">✈️ 旅行</button><button data-tool="look">🏠 店面風格</button><button data-tool="eq">🛠 設備</button><button data-tool="mat">🎨 材料</button><button data-tool="feed">🧵 評價</button><button data-tool="roster">📒 熟客</button><button data-tool="report">📊 月報</button><button data-tool="rank">🏆 排行</button><button data-tool="save">💾 存檔</button><button data-tool="reset">↺ 重來</button><span id="cloudSt" class="cst"></span></div>
 <div class="stagewrap"><div id="scene"></div><div id="dock"></div><div id="chatDock"></div></div></div><div class="right">
 
 <style>
@@ -323,6 +323,9 @@ body.zoom .bighand{width:100%;max-height:44vh;max-height:44dvh;display:block;mar
 .item.dim{opacity:.55}.pvhand{background:#fff7f9;border-radius:16px;padding:6px;margin:8px 0}.pvhand svg{width:100%;display:block;max-height:300px}.pvsw{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.pvsw i{width:22px;height:22px;border-radius:50%;box-shadow:0 0 0 1.5px #fff,0 1px 3px rgba(0,0,0,.2)}.pvrow{display:flex;gap:8px}.pvrow .big{flex:1;margin-top:6px}.pvcmp em{font-style:normal;font-weight:800}.pvscene{border-radius:14px;overflow:hidden;margin:8px 0}.pvscene svg{width:100%;display:block}
 .selrow button[data-act=selall]{border:1.5px solid var(--accent);color:var(--accent);font-weight:700}
 .row button.big:not(.ghost){background:linear-gradient(135deg,#e07d93,#cc5f78);color:#fff;border:none;padding:13px;font-size:15px;border-radius:16px}.row button.big.ghost{padding:13px;font-size:15px;border-radius:16px}
+.trip{background:#fff;border-radius:14px;padding:10px 12px;margin:8px 0;box-shadow:0 1px 4px rgba(160,85,106,.12)}.trip.wish{box-shadow:0 0 0 2px var(--accent)}.trip.lockd{opacity:.55}.tph{display:flex;justify-content:space-between;align-items:center}.tph span{font-size:13px;color:var(--mute)}.trip>small{display:block;color:var(--mute);margin:3px 0 6px}.trip .row{display:flex;gap:6px;margin-top:6px}.trip .row button{flex:1}.trip button:disabled{opacity:.45}
+.souv{display:flex;flex-wrap:wrap;gap:6px}.souv span{background:#fff4e6;border-radius:999px;padding:4px 10px;font-size:12px}
+.tripcard{position:relative;overflow:hidden}.tripbg{position:absolute;right:-10px;top:-14px;font-size:96px;opacity:.13;pointer-events:none}.tacts{display:flex;flex-direction:column;gap:8px;margin:8px 0}.tact{text-align:left;background:#fff;border:1.5px solid var(--soft);border-radius:14px;padding:10px 12px}.tact b{display:block;font-size:15px}.tact small{color:var(--mute)}
 </style>
 <div id="toast"></div>
 <div id="modal"><div id="sheet"></div></div>
