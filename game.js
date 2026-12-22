@@ -239,7 +239,7 @@ function suggest(tags,excl){const pick=(k,n)=>owned(k).filter(x=>I(x).t.some(t=>
  const a=[...pick('c',3),...pick('d',2).filter(x=>x!=='單色'),...pick('h',1),...pick('o',2)];return a.length?a.join('、'):'去材料商店補貨'}
 function designScore(v,N,secs){
  const c=getC(v.cid),P=PERSONAS[c.pi],J=JOBS[c.ji],rows=[];let tip='';
- const sp=v.type==='spec'||v.type==='monthly'?[120,360]:[180,480];const spd=secs<=sp[0]?1:secs>=sp[1]?0:1-(secs-sp[0])/(sp[1]-sp[0]);
+ const sp=v.type==='spec'||v.type==='monthly'?[300,600]:[300,720];const spd=secs<=sp[0]?1:secs>=sp[1]?0:1-(secs-sp[0])/(sp[1]-sp[0]);
  if(v.type==='spec'||v.type==='monthly'){let a=0;const miss=[];
   v.target.forEach((t,i)=>{const n=N[i];let cm=0,dm=0;if(n.c)cm=n.c===t.c?1:Math.max(0,1-dist(I(n.c).h,I(t.c).h)/110)*.6;if(n.d||n.ds)dm=(same(DS(n),DS(t))?.5:0)+(same(n.h,t.h)?.25:0)+(same(n.o,t.o)?.25:0);if(cm<1||dm<1)miss.push(['大拇指','食指','中指','無名指','小指'][i]);a+=.6*cm+.4*dm});
   rows.push(['正確度',a/5,85],['速度',spd,15]);tip=miss.length?`${miss.join('、')}跟客人要的不一樣`:'完全照客人要的做 👍';}
