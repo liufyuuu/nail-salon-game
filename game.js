@@ -636,7 +636,7 @@ function renderServe(){
  if(st==='check'){
   const N=Array.from({length:5},()=>({c:null,d:null,h:[],o:[],old:v.cond.old,cut:v.cond.cut,thin:v.cond.thin,sh:'圓形'}));
   const PREP=[['remove','卸甲','有舊甲才需要（+NT$300）'],['cuticle','推甘皮、去角質','甘皮多的時候'],['shape','修甲型','每次都要'],['buff','甲面打磨','上膠前都要'],['build','甲面補強','甲面薄的時候（+NT$200）']];
-  h+=`<div class="card"><p class="small">仔細看她的指甲狀況，選擇需要的前置處理：</p><div class="stage">${zoomBtnHTML()}<svg viewBox="-42 6 340 236" class="bighand">${handSVG(N,null,'ck',false)}</svg></div>
+  h+=`<div class="card"><p class="small">仔細看她的指甲狀況，選擇需要的前置處理：</p><div class="legend"><span><i style="background:#8a5a3c"></i>舊甲：有顏色、底部長出一截空隙、前緣缺角</span><span><i style="background:#f7e2da;border:1px solid #dea392"></i>甘皮多：底部一圈白白粗粗的皮、旁邊有倒刺</span><span><i style="background:#fff;border:1px solid #ddd"></i>甲面薄：前緣白白分層、有白色裂紋</span></div><div class="stage">${zoomBtnHTML()}<svg viewBox="-42 6 340 236" class="bighand">${handSVG(N,null,'ck',false)}</svg></div>
   <div class="checks">${PREP.map(([k,n,d])=>k==='shape'||k==='buff'?'':`<label class="chk"><input type="checkbox" data-p="${k}" ${v.prep[k]?'checked':''}><span><b>${n}</b><small>${d}</small></span></label>`).join('')}<div class="auto">✓ 修甲型、甲面打磨每次都會做（已自動勾選）</div></div>
   <label class="lbl">甲型</label>${v.shapeAsked||c.known.shape?`<div class="chat"><div class="log">${v.shapeAsked?`<div class="q">甲型想要什麼形狀呢？</div><div class="a">${c.shapeAny?'都可以～你覺得哪個適合我？':`我想要${esc(c.shape)}的～`}</div>`:`<div class="a">📒 熟客卡：她都做${esc(c.shape)}</div>`}</div></div><div class="tabs" id="shapes">${SHAPES.map(s=>`<button data-s="${s}" class="${v.shape===s?'on':''}">${s}</button>`).join('')}</div>`:`<button class="askbtn" id="askShape">💬 問她：甲型想要什麼形狀？</button>`}
   <button class="big" id="next">開始處理 →</button></div>`;
