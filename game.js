@@ -457,11 +457,17 @@ function render(){
  if(ph==='contest')return renderContest();
 }
 function lockChips(k,list){const A=S.artist,L=lvInfo().lv;return `<div class="tabs wrapt">${list.map(([v,n,lv])=>L>=lv||A[k]===v?`<button data-a="${k}" data-v="${v}" class="${A[k]===v?'on':''}">${n}</button>`:`<button disabled class="lock">🔒 ${n} Lv.${lv}</button>`).join('')}</div>`}
+const RND={store:{a:['小日子','奶霜','月光','微光','好日','甜甜','花漾','晴天','糖霜','慢活','小確幸','暖暖','薄荷','蜜桃','白日夢','街角'],b:['美甲','美甲工作室','指尖','美甲小舖','Nail','美甲沙龍','指彩所']},
+ artist:['Alice','Momo','Coco','Una','Mia','Yuki','Nini','Bella','Lulu','Kiki','Ivy','Joy','小雨','阿蜜','小晴','Ken','Leo','Max'],
+ lim:{a:['冬日','奶茶','微醺','星空','初雪','莓果','焦糖','月光','櫻花','海鹽','琥珀','蜜桃','霧感','冰透'],b:['貓眼','漸層','法式','暈染','碎鑽','珠光','小花','愛心','極光','鏡面']}};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function rndName(k){const r=RND[k];if(k==='artist')return pick(r);return pick(r.a)+pick(r.b)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rnd]');if(!b)return;e.preventDefault();const id={store:'storeName',artist:'aName',lim:'limName'}[b.dataset.rnd],el=$(id);if(!el)return;let v,n=0;do{v=rndName(b.dataset.rnd)}while(v===el.value&&n++<5);el.value=v.slice(0,+el.maxLength||12);el.dispatchEvent(new Event('input',{bubbles:true}))});
 function artistEditor(){
  const A=S.artist,ch=(k,list,lab,fmt)=>`<div class="tabs wrapt">${list.map(o=>{const val=Array.isArray(o)?o[0]:o.n||o;return `<button data-a="${k}" data-v="${val}" class="${A[k]===val?'on':''}">${fmt?fmt(o):(Array.isArray(o)?o[1]:o.n)}</button>`}).join('')}</div>`;
  const dot=c=>`<i class="dot" style="background:${c}"></i>`;
  return `<div class="artist"><svg viewBox="0 0 80 96" class="apv">${chibi(40,90,{k:1.15,skin:A.skin,hair:A.hair,shirt:A.uni,hs:A.hs,face:1,apron:1,acc:A.acc,accC:A.accC,male:A.sex==='m'})}</svg><div style="flex:1">
- <label class="lbl">美甲師名字</label><input id="aName" maxlength="8" placeholder="例如：Alice" value="${esc(A.name||'')}">
+ <label class="lbl">美甲師名字</label><div class="nmrow"><input id="aName" maxlength="8" placeholder="自己輸入，或按骰子" value="${esc(A.name||'')}"><button type="button" class="dice" data-rnd="artist">🎲 隨機</button></div>
  <label class="lbl">性別</label><div class="tabs wrapt"><button data-sex="f" class="${A.sex!=='m'?'on':''}">👩 女生</button><button data-sex="m" class="${A.sex==='m'?'on':''}">👨 男生</button></div>
  <label class="lbl">髮型</label>${lockChips('hs',A.sex==='m'?A_STYLES.filter(x=>['crew','side','mcurl','short','wolf','punk'].includes(x[0])):A_STYLES)}</div></div>
  <label class="lbl">髮色</label><div class="tabs wrapt">${A_HAIRS.map(c=>`<button data-a="hair" data-v="${c}" class="sw2 ${A.hair===c?'on':''}">${dot(c)}</button>`).join('')}</div>
@@ -487,7 +493,7 @@ function artistView(){
 }
 function renderSetup(){
  $('main').innerHTML=`<div class="card"><h2>歡迎開店 💅</h2><p>你在街邊頂下一間小店面，手上有 <b>NT$30,000</b> 開店資金。設備都是前任老闆留下的二手貨，該修就修、該換就換。</p>
- <label class="lbl">店名</label><input id="storeName" maxlength="12" placeholder="例如：哩賀美甲" value="${esc(S.store||'')}"><h3>🧑‍🎨 你的美甲師</h3><div id="aed">${artistEditor()}</div>
+ <label class="lbl">店名</label><div class="nmrow"><input id="storeName" maxlength="12" placeholder="自己輸入，或按骰子隨機" value="${esc(S.store||'')}"><button type="button" class="dice" data-rnd="store">🎲 隨機</button></div><h3>🧑‍🎨 你的美甲師</h3><div id="aed">${artistEditor()}</div>
  <p class="small">每個月要先設計 3 款「月限定款」並定價，客人會從中挑選。</p><button class="big" id="go">開始設計本月限定款</button></div>`;
  const re=()=>{const sn=$('storeName').value;$('aed').innerHTML=artistEditor();bindArtist($('aed'),re);$('storeName').value=sn};bindArtist($('aed'),re);
  $('go').onclick=()=>{const nm=$('aName');if(nm)S.artist.name=nm.value.trim().slice(0,8);S.store=($('storeName').value.trim()||'我的美甲店').slice(0,12);S.phase='limited';S.limDraft=0;S.limited=[];D.nails=Array.from({length:5},()=>blank('杏仁'));D.sel=[1,1,1,1,1];save();render()};
@@ -496,7 +502,7 @@ const LNAME=['A','B','C'];
 function renderLimited(){
  const i=S.limDraft;D.idp='lm';
  $('main').innerHTML=`<div class="card"><h2>${calMonth()} 月限定款 ${LNAME[i]}（${i+1}/3）</h2><p class="small">設計一款這個月主打的款式並定價。越精緻越吸引人，但定價太高會比較少人點。</p>
- <label class="lbl">款式名稱</label><input id="limName" maxlength="10" placeholder="例如：冬日貓眼" value="">
+ <label class="lbl">款式名稱</label><div class="nmrow"><input id="limName" maxlength="10" placeholder="自己輸入，或按骰子隨機" value=""><button type="button" class="dice" data-rnd="lim">🎲 隨機</button></div>
  <label class="lbl">定價</label><div class="tabs" id="prices">${[890,1190,1490,1790,2190].map((p,k)=>`<button data-p="${p}" class="${k===1?'on':''}">${money(p)}</button>`).join('')}</div></div>
  <div id="designer">${designerHTML()}</div><button class="big" id="saveLim">儲存限定款 ${LNAME[i]}</button>
  <button class="big ghost" id="skipLim">${i===0?'這個月先不做限定款':`做 ${i} 款就好，直接開店`}</button>
@@ -929,10 +935,11 @@ function equipShop(fromMorning){
   if((e.lv||1)>LV)return `<div class="eq lockd"><div class="eqh"><b>${e.icon} ${e.n}</b><span>🔒 Lv.${e.lv} 解鎖</span></div></div>`;
   return `<div class="eq ${S.broken[e.id]?'broken':''}"><div class="eqh"><b>${e.icon} ${e.n}</b><span>${cur[0]}（${t+1}/${e.tiers.length} 階）</span></div>
   ${noW?'':`<div class="cond"><b><i style="width:${cd}%;background:${cd<30?'#e0675f':cd<60?'#e0a04a':'#8fc18a'}"></i></b><small>${S.broken[e.id]?'⚠ 故障中':'狀態 '+cd+'%'}</small></div>`}
-  <div class="row">${!noW&&(S.broken[e.id]||cd<60)?`<button data-fix="${e.id}">${S.broken[e.id]?'維修':'保養'} ${money(repairCost(e.id))}</button>`:''}${nx?(nlv>LV?`<button disabled class="lock">🔒「${nx[0]}」Lv.${nlv} 解鎖</button>`:`<button data-up="${e.id}" ${S.cash<nx[1]?'disabled':''}>升級「${nx[0]}」${money(nx[1])}</button>`):'<span class="small">已是最高階 ✨</span>'}</div></div>`}).join('')}</div>
+  <div class="row">${!noW&&(S.broken[e.id]||cd<60)?`<button data-fix="${e.id}">${S.broken[e.id]?'維修':'保養'} ${money(repairCost(e.id))}</button>`:''}${nx?(nlv>LV?`<button disabled class="lock">🔒「${nx[0]}」Lv.${nlv} 解鎖</button>`:`<button data-pv="${e.id}">👀 看升級「${nx[0]}」${money(nx[1])}</button><button data-up="${e.id}" hidden></button>`):'<span class="small">已是最高階 ✨</span>'}</div></div>`}).join('')}</div>
   <button class="big ghost" id="cl">關閉</button>`);
  sheet.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const id=b.dataset.up,nx=EQ(id).tiers[S.eq[id]+1];if(id==='audio')setTimeout(()=>{if(S.music)BGM.setTier(S.eq.audio)},50);if(S.cash<nx[1]||tierLv(EQ(id),S.eq[id]+1)>lvInfo().lv)return;S.cash-=nx[1];S.m.cost.equip+=nx[1];if(S.today)S.today.costs+=nx[1];S.eq[id]++;S.cond[id]=100;S.broken[id]=0;
   if(S.today)S.today.events.forEach(e=>{if(e.kind==='broken'&&e.id===id)e.done=1});toast(`換上「${nx[0]}」了！`);save();render();equipShop(fromMorning)});
+ sheet.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>eqPreview(b.dataset.pv,fromMorning));
  sheet.querySelectorAll('[data-fix]').forEach(b=>b.onclick=()=>{const id=b.dataset.fix,c=repairCost(id);if(S.cash<c){toast('現金不夠');return}S.cash-=c;S.m.cost.repair+=c;if(S.today)S.today.costs+=c;S.broken[id]=0;S.cond[id]=80;
   if(S.today)S.today.events.forEach(e=>{if(e.kind==='broken'&&e.id===id)e.done=1});save();render();equipShop(fromMorning)});
  $('cl').onclick=()=>{close();if(fromMorning&&S.today&&S.phase==='morning'&&!S.today.tasks.check){S.today.tasks.check='設備巡過一輪了';save()}render()};
@@ -942,12 +949,36 @@ function matShop(tab){
  if(tab==='c')items=FAMILIES.filter(f=>f.price).map(f=>({n:f.n,fam:f.id,p:f.price,lv:f.lv,own:owned('c').some(x=>I(x).fam===f.id),pic:`<span class="fam">${COLORS.filter(c=>c.fam===f.id).filter((_,i)=>i%4===0).map(c=>`<i style="background:${c.h}"></i>`).join('')}</span>`,desc:'20 色'}));
  else{const FE=festOf(S);items=ALL.filter(x=>x.kind===tab&&x.p&&(!x.fest||S.own.includes(x.n)||(FE&&FE.items.includes(x.n)))).map(x=>({n:x.n,p:x.p,lv:x.lv,own:S.own.includes(x.n),desc:x.fest?(FE&&FE.items.includes(x.n)?`${FE.ic} 期間限定`:'限定款'):'',pic:`<svg viewBox="0 0 24 32">${nailArt('s'+x.n,4,3,16,24,'#e8899c',tab==='d'?x.n:'單色',tab==='h'?[x.n]:[],tab==='o'?[x.n]:[])}</svg>`}))}
  open(`<h2>🎨 材料商店</h2><div class="sub">現金 ${money(S.cash)}　·　Lv.${L}（服務客人累積經驗升級）</div><div class="tabs">${Object.entries(TAB).map(([k,v])=>`<button data-t="${k}" class="${k===tab?'on':''}">${v}</button>`).join('')}</div>
- <div class="shopgrid">${items.map((it,i)=>`<button class="item" data-i="${i}" ${it.own||it.lv>L||S.cash<it.p?'disabled':''}>${it.pic}<span>${it.n}${it.desc?` <small style="color:var(--mute);display:inline">${it.desc}</small>`:''}<small>${it.own?'✓ 已擁有':it.lv>L?`🔒 Lv.${it.lv}`:money(it.p)}</small></span></button>`).join('')}</div><button class="big ghost" id="cl">關閉</button>`);
+ <div class="shopgrid">${items.map((it,i)=>`<button class="item ${it.own||it.lv>L||S.cash<it.p?'dim':''}" data-i="${i}">${it.pic}<span>${it.n}${it.desc?` <small style="color:var(--mute);display:inline">${it.desc}</small>`:''}<small>${it.own?'✓ 已擁有':it.lv>L?`🔒 Lv.${it.lv}`:money(it.p)}</small></span></button>`).join('')}</div><button class="big ghost" id="cl">關閉</button>`);
  sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>matShop(b.dataset.t));
- sheet.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const it=items[+b.dataset.i];if(it.own||S.cash<it.p||it.lv>L)return;S.cash-=it.p;S.m.cost.stock+=it.p;if(S.today)S.today.costs+=it.p;
-  if(tab==='c')COLORS.filter(c=>c.fam===it.fam).forEach(c=>S.own.push(c.n));else S.own.push(it.n);toast(`買了「${it.n}」`);save();render();matShop(tab)});
+ sheet.querySelectorAll('.item').forEach(b=>b.onclick=()=>matPreview(items[+b.dataset.i],tab,L));
+ const buyMat=it=>{if(it.own||S.cash<it.p||it.lv>L)return;S.cash-=it.p;S.m.cost.stock+=it.p;if(S.today)S.today.costs+=it.p;
+  if(tab==='c')COLORS.filter(c=>c.fam===it.fam).forEach(c=>S.own.push(c.n));else S.own.push(it.n);toast(`買了「${it.n}」`);save();render();matShop(tab)};matShop._buy=buyMat;
  $('cl').onclick=()=>{close();render()};
 }
+function matPreview(it,tab,L){
+ const base=(COLORS.find(c=>c.n==='裸粉')||COLORS.find(c=>c.fam==='nude')||COLORS[0]).n,sh=['杏仁','橢圓','方圓','杏仁','橢圓'];
+ let nails;if(tab==='c'){const cs=COLORS.filter(c=>c.fam===it.fam);nails=sh.map((s,i)=>({...blank(s),c:cs[Math.floor(i*cs.length/5)].n}))}
+ else nails=sh.map(s=>({...blank(s),c:base,d:tab==='d'?it.n:null,h:tab==='h'?[it.n]:[],o:tab==='o'?[it.n]:[]}));
+ const info=tab==='c'?'':(I(it.n).tip||I(it.n).desc||'');
+ const why=it.own?'✓ 已經擁有':it.lv>L?`🔒 Lv.${it.lv} 才能買`:S.cash<it.p?`現金不夠（還差 ${money(it.p-S.cash)}）`:'';
+ open(`<h2>👀 預覽：${esc(it.n)}</h2><div class="sub">${tab==='c'?'這組 20 色會一次全部入手，下面是其中幾色上手的樣子':'做在指甲上大概是這樣（底色為示意）'}</div>
+ <div class="pvhand"><svg viewBox="-42 6 340 236">${handSVG(nails,[0,0,0,0,0],'pv',false)}</svg></div>
+ ${tab==='c'?`<div class="pvsw">${COLORS.filter(c=>c.fam===it.fam).map(c=>`<i title="${esc(c.n)}" style="background:${c.h}"></i>`).join('')}</div>`:''}${info?`<p class="small">${esc(info)}</p>`:''}
+ <div class="pvrow"><button class="big ghost" id="pvBack">← 回商店</button><button class="big" id="pvBuy" ${why?'disabled':''}>${why||'購買 '+money(it.p)}</button></div>`);
+ $('pvBack').onclick=()=>matShop(tab);$('pvBuy').onclick=()=>{if(!why)matShop._buy(it)}}
+function eqPreview(id,fromMorning){
+ const e=EQ(id),t=S.eq[id],cur=e.tiers[t],nx=e.tiers[t+1];if(!nx)return;const LV=lvInfo().lv,nlv=tierLv(e,t+1);
+ const LB={cure:['照燈時間','x',1],prep:['前置時間','x',1],risk:['磨傷機率','%',1],prec:['精緻度加分','+',0],sat:['客人滿意度','+',0],draw:['吸引客人','+',0],hyg:['衛生評價','+',0],dur:['作品持久度','+',0],wear:['損耗速度','x',1],asst:['助理人數','',0]};
+ const keys=[...new Set([...Object.keys(cur[2]),...Object.keys(nx[2])])].filter(k=>LB[k]);
+ const fmt=(k,v)=>{v=v||0;const [_,u]=LB[k];return u==='x'?'×'+v:u==='%'?Math.round(v*100)+'%':u==='+'?(v>0?'+':'')+v:String(v)};
+ const rows=keys.map(k=>{const a=cur[2][k]||0,b=nx[2][k]||0;if(a===b)return '';const better=LB[k][2]?b<a:b>a;return `<div><span>${LB[k][0]}</span><b>${fmt(k,a)} → <em style="color:${better?'#3f9a5a':'#c0504d'}">${fmt(k,b)} ${better?'▲':'▼'}</em></b></div>`}).join('');
+ const scene=['reno','expand'].includes(id)?(()=>{const o=S.eq[id];S.eq[id]=t+1;const s=sceneSVG(S,null);S.eq[id]=o;return `<div class="pvscene">${s}</div>`})():'';
+ const why=nlv>LV?`🔒 Lv.${nlv} 才能買`:S.cash<nx[1]?`現金不夠（還差 ${money(nx[1]-S.cash)}）`:'';
+ open(`<h2>👀 預覽：${e.icon} ${esc(nx[0])}</h2><div class="sub">${e.n}　·　目前：${esc(cur[0])}</div>${scene}
+ <div class="bill pvcmp">${rows||'<div><span>主要差別</span><b>外觀與質感升級</b></div>'}</div><p class="small">${S.broken[id]?'⚠ 目前這台故障中，升級後會直接換新。':'升級後狀態會回到 100%。'}</p>
+ <div class="pvrow"><button class="big ghost" id="pvBack">← 回設備</button><button class="big" id="pvBuy" ${why?'disabled':''}>${why||'升級 '+money(nx[1])}</button></div>`);
+ $('pvBack').onclick=()=>equipShop(fromMorning);$('pvBuy').onclick=()=>{if(why)return;equipShop(fromMorning);const b=sheet.querySelector(`[data-up="${id}"]`);if(b)b.onclick()}}
 function feedView(){
  open(`<h2>🧵 脆 & 📸 評價</h2><div class="sub">聲望 ⭐ ${Math.round(S.rep)}　·　負評會讓新客變少</div>${S.feed.length?S.feed.map(p=>`<div class="post ${p.bad?'bad':''}"><small>第 ${p.day} 天 · ${p.bad?'脆':'PicGram'} · ${esc(p.who.slice(0,1))}○○</small><p>${esc(p.text)}</p></div>`).join(''):'<p class="sub">還沒有人評論你的店</p>'}<button class="big ghost" id="cl">關閉</button>`);$('cl').onclick=close}
 function rosterView(){
