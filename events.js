@@ -59,6 +59,17 @@ var ACHIEVEMENTS = [
 
 // 更新公告：每次更新在最上面加一筆，玩家打開遊戲會看到
 var PATCH_NOTES = [
+  { v: '1.29', t: '新手指南＋突發狀況', notes: [
+    '📖 新增 Momo 前輩的新手開店指南：第一天一步一步帶你開店、接客、做指甲（隨時可按「📖 教學」重看）',
+    '😣 營業中會有突發狀況：色膠打翻、垃圾滿出來、機器突然壞掉，要趕快處理',
+    '😵 太久沒吃東西或喝水會暈倒送醫吊點滴，店要休息好幾天，房租照付',
+    '🧹 店務「掃地」改成「清潔環境、吸地板」',
+    '🔍 Lv.5 以後，看指甲的「觀察重點」改成按「提示」才會出現',
+    '💬 修正：放大手部時聊天按鈕不見的問題',
+    '⏰ 一天固定最多 3 位客人、每位約 3 小時，偶爾才有第 4 位要加班',
+    '👀 店面風格可以先預覽再決定要不要買',
+    '📌 設計時，客人的需求和報價會跟手部一起固定在上方，不會滑掉'
+  ] },
   { v: '1.28', t: '做指甲全程放大', notes: [
     '🔍 從看指甲、前置、設計、照燈到保養，整個過程都直接放大手部，固定在畫面上方',
     '💅 前置處理會看到卸甲、推甘皮、修型、打磨的動作，照燈會看到燈罩發光',
@@ -93,3 +104,6 @@ function gameMD(S) { return { m: ((6 + Math.floor((S.day - 1) / 30)) % 12) + 1, 
 function festOf(S) { const t = gameMD(S); return FESTIVALS.find(f => f.m === t.m && t.d >= f.d1 && t.d <= f.d2) || null; }
 function seasonOf(S) { const t = gameMD(S); return SEASONS.find(s => s.m.includes(t.m)) || SEASONS[1]; }
 function nextFest(S) { const t = gameMD(S); for (let k = 0; k < 12; k++) { const m = ((t.m - 1 + k) % 12) + 1; const fs = FESTIVALS.filter(f => f.m === m && (k > 0 || f.d1 > t.d)).sort((a, b) => a.d1 - b.d1); if (fs.length) return { f: fs[0], days: k * 30 + fs[0].d1 - t.d }; } return null; }
+
+// 突發狀況：店內髒亂的位置 [x, y, 圖示, 說明]
+var MESS_SPOTS=[[60,186,'💧','色膠打翻了，地上一灘'],[96,192,'🗑','垃圾桶滿出來了'],[214,190,'✨','地上都是磨甲粉塵'],[262,188,'🧻','衛生紙掉滿地'],[300,184,'☕','客人打翻飲料']];

@@ -424,6 +424,7 @@ s+=`<rect x="106" y="62" width="24" height="88" rx="2" fill="#f4e9e3" stroke="#e
   `<rect x="314" y="150" width="26" height="4" rx="1.5" fill="#fff" stroke="#d9c6cb"/><rect x="325" y="154" width="3" height="30" fill="#bfb3b8"/>`+
   (S.phase==='serve'?chibi(350,186,{k:.72,skin:'#f1cdb6',hair:'#2a1a14',shirt:'#9fc5e8',seated:1,face:-1,hands:1}):'')+
   `<text x="329" y="138" font-size="6" text-anchor="middle" fill="#8a7479">助理座位</text>${ex>=2?`<rect x="336" y="96" width="22" height="12" rx="3" fill="#2b2b2d"/><text x="347" y="104.5" font-size="6.5" text-anchor="middle" fill="#ffd34d" font-weight="700">VIP</text>`:''}</g>`}}
+ if(S.phase==='serve'&&S.today&&S.today.mess)S.today.mess.forEach(i=>{const m=MESS_SPOTS[i];s+=`<g data-mess="${i}" style="cursor:pointer"><ellipse cx="${m[0]}" cy="${m[1]}" rx="13" ry="4.5" fill="#8a6a5a" opacity=".25"/><text x="${m[0]}" y="${m[1]-2}" font-size="13" text-anchor="middle">${m[2]}</text><circle cx="${m[0]}" cy="${m[1]-6}" r="13" fill="none" stroke="#ff6f9b" stroke-width="1.5"><animate attributeName="r" values="11;15;11" dur="1s" repeatCount="indefinite"/></circle><rect x="${m[0]-16}" y="${m[1]-22}" width="32" height="30" fill="transparent"/></g>`});
  hot('check',178,94,46,40);hint('check',214,98);
  if(!isOpen)s+=`<rect width="360" height="200" fill="#2a1a2e" opacity="${M?.32:.4}" pointer-events="none"/>`;
  const LV=S.lvl||1,has=id=>SHOP_DECO.some(x=>x.id===id&&LV>=x.lv);
