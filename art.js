@@ -127,7 +127,7 @@ function overlayDes(d,id,x,y,w,h,col,rnd){
  return{defs,b};
 }
 const OVL_ONLY=new Set(['霧面','條紋','腮紅','果凍透色','水滴立體','玳瑁','極光','碎玻璃','煙燻','星空','波浪線']);
-function nailArt(id,x,y,w,h,col,des,hd,ov,sh){
+function nailArt(id,x,y,w,h,col,des,hd,ov,sh,nn){
  hd=hd||[];ov=ov||[];const rnd=prng(hashS(id)+7);
  let LIST=Array.isArray(des)?des.filter(q=>q&&q!=='單色'):(des&&des!=='單色'?[des]:[]);const bi=LIST.findIndex(q=>!OVL_ONLY.has(q));if(bi>0)LIST=[LIST[bi],...LIST.filter((_,k)=>k!==bi)];des=bi>=0?LIST[0]:'單色';const OV=bi>=0?LIST.slice(1):LIST;
  const p=nailPath(x,y,w,h,sh);
@@ -157,9 +157,9 @@ function nailArt(id,x,y,w,h,col,des,hd,ov,sh){
  else body=R(col);
  if(col)OV.forEach((d,k)=>{const o=overlayDes(d,id+'x'+k,x,y,w,h,col,rnd);defs+=o.defs;body+=o.b});
  const base=col||'#f1cbbf';
- hd.forEach(n=>body+=handArt(n,id,x,y,w,h,base,rnd));
+ hd.forEach((n,k)=>{let s=handArt(n,id,x,y,w,h,base,rnd);const tc=nn&&nn.hc&&nn.hc[n];if(tc&&s){defs+=`<filter id="tc${id}_${k}" color-interpolation-filters="sRGB"><feFlood flood-color="${tc}"/><feComposite in2="SourceGraphic" operator="in"/></filter>`;s=`<g filter="url(#tc${id}_${k})">${s}</g>`}body+=s});
  const gloss=col?`<path d="M${x+w*.22},${y+h*.74} Q${x+w*.14},${y+h*.38} ${x+w*.34},${y+h*.14}" stroke="#fff" stroke-opacity=".6" stroke-width="${w*.09}" fill="none" stroke-linecap="round"/><ellipse cx="${x+w*.7}" cy="${y+h*.22}" rx="${w*.05}" ry="${w*.08}" fill="#fff" opacity=".45"/>`:'';
- let dec='';ov.forEach((n,k)=>{const [a,b]=SLOT[k%5];dec+=decoArt(n,`dc${id}_${k}`,x+w*a,y+h*b,w,rnd)});
+ let dec='';ov.forEach((n,k)=>{const [a,b]=(nn&&nn.op&&nn.op[n])||SLOT[k%5];dec+=decoArt(n,`dc${id}_${k}`,x+w*a,y+h*b,w,rnd)});
  return `<defs>${defs}</defs><g clip-path="url(#cp${id})">${body}<rect x="${x-2}" y="${y-4}" width="${w+4}" height="${h+8}" fill="url(#sh${id})"/>${gloss}</g><path d="${p}" fill="none" stroke="rgba(120,60,75,.28)" stroke-width=".9"/>${dec}`;
 }
 const FING=[{x:36,y:118,w:56,h:104,r:-32},{x:78,y:52,w:52,h:160},{x:134,y:34,w:54,h:178},{x:192,y:50,w:52,h:162},{x:248,y:90,w:44,h:122}];
@@ -175,7 +175,7 @@ function handSVG(nails,sel,idp,interactive){
    `<path d="M${f.x+f.w*.3},${ny+nh+26} q${f.w*.2},4 ${f.w*.4},0 M${f.x+f.w*.34},${ny+nh+32} q${f.w*.16},3 ${f.w*.32},0" stroke="#e2ad97" fill="none" stroke-width="1.1" opacity=".7"/>`+
    (interactive?`<rect x="${f.x-6}" y="${f.y-6}" width="${f.w+12}" height="${nh+44}" fill="transparent"/>`:'')+
    (n.old?nailArt(idp+i,nx,ny,nw,nh,n.old,'單色',[],[],n.sh)+`<g clip-path="url(#cp${idp}${i})"><rect x="${nx-2}" y="${ny+nh*.64}" width="${nw+4}" height="${nh*.4}" fill="#f4d3c8"/><path d="M${nx-2},${ny+nh*.64} Q${nx+nw/2},${ny+nh*.6} ${nx+nw+2},${ny+nh*.64}" stroke="${mix(n.old,'#000',.35)}" stroke-width="1.4" fill="none"/><path d="M${nx-2},${ny-2} H${nx+nw*.75} L${nx+nw*.66},${ny+nh*.16} L${nx+nw*.5},${ny+nh*.09} L${nx+nw*.38},${ny+nh*.27} L${nx+nw*.22},${ny+nh*.13} L${nx+nw*.1},${ny+nh*.3} L${nx-2},${ny+nh*.2}Z" fill="#f4d3c8"/><path d="M${nx+nw*.78},${ny+nh*.42} l${nw*.16},${nh*.06} l-${nw*.06},${nh*.1}Z" fill="#f4d3c8"/><path d="M${nx+nw*.25},${ny+nh*.5} l${nw*.3},-${nh*.12}" stroke="#fff" stroke-width="1" opacity=".6"/></g>`
-  :nailArt(idp+i,nx,ny,nw,nh,n.c&&I(n.c).h,DS(n),n.h,n.o,n.sh)+drawHTML(n,idp+i,nx,ny,nw,nh))+
+  :nailArt(idp+i,nx,ny,nw,nh,n.c&&I(n.c).h,DS(n),n.h,n.o,n.sh,n)+drawHTML(n,idp+i,nx,ny,nw,nh))+
    (n.cut?`<path d="M${nx-3},${ny+nh*.95} L${nx-3},${ny+nh*.8} Q${nx+nw*.1},${ny+nh*.66} ${nx+nw*.25},${ny+nh*.71} Q${nx+nw*.38},${ny+nh*.62} ${nx+nw*.5},${ny+nh*.68} Q${nx+nw*.65},${ny+nh*.6} ${nx+nw*.78},${ny+nh*.69} Q${nx+nw*.92},${ny+nh*.65} ${nx+nw+3},${ny+nh*.8} L${nx+nw+3},${ny+nh*.95}Z" fill="#f7e2da" stroke="#dea392" stroke-width="1.1"/>${[.15,.35,.55,.75].map((p,k)=>`<path d="M${nx+nw*p},${ny+nh*(.72+k%2*.04)} l${nw*.06},${nh*.07}" stroke="#d99a86" stroke-width="1"/>`).join('')}<path d="M${nx-3},${ny+nh*.82} l-${nw*.16},-${nh*.1} M${nx+nw+3},${ny+nh*.84} l${nw*.18},-${nh*.08}" stroke="#d9786a" stroke-width="1.4" stroke-linecap="round"/>`:'')+
    (n.thin?`<g clip-path="url(#cp${idp}${i})"><rect x="${nx}" y="${ny}" width="${nw}" height="${nh*.3}" fill="#fff" opacity=".45"/><path d="M${nx},${ny+nh*.2} l${nw*.12},${nh*.04} l${nw*.12},-${nh*.04} l${nw*.12},${nh*.05} l${nw*.12},-${nh*.04} l${nw*.12},${nh*.05} l${nw*.12},-${nh*.04} l${nw*.12},${nh*.04} l${nw*.12},-${nh*.03}" stroke="#fff" stroke-width="1.6" fill="none"/><path d="M${nx+nw*.32},${ny+nh*.25} l${nw*.06},${nh*.18} l-${nw*.05},${nh*.14} M${nx+nw*.64},${ny+nh*.22} l-${nw*.05},${nh*.2} l${nw*.06},${nh*.12}" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity=".95"/></g>`:'')+
    (sel&&sel[i]?`<rect x="${nx-5}" y="${ny-5}" width="${nw+10}" height="${nh+10}" rx="${nw/2+4}" fill="none" stroke="#d2687f" stroke-width="2.5" stroke-dasharray="5 4"/>`:'')+`</g>`;

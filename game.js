@@ -169,11 +169,20 @@ function designerHTML(){
  <div class="colors">${owned('c').filter(n=>I(n).fam===D.fam).map(n=>`<button class="sw" data-c="${n}"><i style="background:${I(n).h}"></i>${n}</button>`).join('')}</div>
  <h3>款式 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('d').map((n,i)=>`<button class="dz ${n!=='單色'&&D.sel.some((s,k)=>s&&DS(D.nails[k]).includes(n))?'on':''}" data-d="${n}">${icon(I(n),'pd'+i)}${n}</button>`).join('')}</div>
  <h3>手繪・特效 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('h').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].h.includes(n))?'on':''}" data-h="${n}">${icon(I(n),'ph'+i)}${n}</button>`).join('')}</div>
- <h3>飾品 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('o').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].o.includes(n))?'on':''}" data-o="${n}">${icon(I(n),'po'+i)}${n}</button>`).join('')}</div>`;
+ <h3>飾品 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('o').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].o.includes(n))?'on':''}" data-o="${n}">${icon(I(n),'po'+i)}${n}</button>`).join('')}</div>`+adjustHTML();
 }
+function adjustHTML(){const sn=D.nails.filter((_,i)=>D.sel[i]),H=[...new Set(sn.flatMap(n=>n.h))],O=[...new Set(sn.flatMap(n=>n.o))];if(!H.length&&!O.length)return '';
+ const cur=(k,nm)=>{const v=sn.map(n=>(n[k]||{})[nm]).filter(Boolean);return v.length?v[0]:null};
+ const POS=[['上',[.5,.72]],['中',[.5,.56]],['下',[.5,.3]],['左',[.72,.52]],['右',[.28,.52]]];
+ return `<h3>🎨 調整顏色・位置 <small>· 只改目前選取的指甲</small></h3><div class="adj">${H.map(nm=>{const c=cur('hc',nm);return `<div class="adjrow"><b>${esc(nm)}</b><div class="dcols"><button data-hcn="${nm}" data-hcc="" class="orig ${c?'':'on'}">原色</button>${DRAW_COLS.map(cc=>`<button data-hcn="${nm}" data-hcc="${cc}" class="${c===cc?'on':''}" style="background:${cc}"></button>`).join('')}</div></div>`}).join('')}
+ ${O.map(nm=>{const p=cur('op',nm);return `<div class="adjrow"><b>${esc(nm)}</b><div class="dsz">${POS.map(([t,q])=>`<button data-opn="${nm}" data-opp="${q}" class="${p&&p[0]===q[0]&&p[1]===q[1]?'on':''}">${t}</button>`).join('')}<button data-opl="${nm}" class="${D.place===nm?'on':''}">👆 ${D.place===nm?'點指甲上要放的地方':'自己點位置'}</button></div></div>`}).join('')}</div>`}
 const DRAW_COLS=['#2b2b2d','#ffffff','#d9b154','#c0c4ca','#e23b4e','#ff8fb1','#7fb3e6','#6fbf8a','#9b7be0','#ff9f43'];
 if(!D.draw)D.draw={on:false,c:'#2b2b2d',w:3};
 let drawing=null;
+document.addEventListener('pointerdown',e=>{if(!D.place)return;const hand=e.target.closest('#hand');if(!hand||!$('designer')||!$('designer').contains(hand))return;const gg=e.target.closest('[data-i]');if(!gg)return;
+ const i=+gg.dataset.i,n=D.nails[i],m=gg.getScreenCTM();if(!m)return;e.preventDefault();e.stopPropagation();const pt=hand.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(m.inverse()),b=nailBox(i);
+ if(!n.o.includes(D.place)){toast('這隻指甲沒有「'+D.place+'」，先選它再加飾品');return}
+ n.op=Object.assign({},n.op,{[D.place]:[clamp((p.x-b.nx)/b.nw,.15,.85),clamp((p.y-b.ny)/b.nh,.12,.9)].map(v=>+v.toFixed(3))});toast('📍 '+D.place+' 已移到新位置');D.place=null;D.sel=[0,0,0,0,0].map((_,k)=>k===i?1:0);refreshDesigner()},{capture:true,passive:false});
 document.addEventListener('pointerdown',e=>{if(!D.draw||!D.draw.on)return;const hand=e.target.closest('#hand');if(!hand||!$('designer')||!$('designer').contains(hand))return;
  const g=e.target.closest('[data-i]');if(!g)return;e.preventDefault();const i=+g.dataset.i,n=D.nails[i];ensureBase(n);
  const loc=ev=>{const m=g.getScreenCTM();if(!m)return null;const pt=hand.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;const p=pt.matrixTransform(m.inverse()),b=nailBox(i);return[+((p.x-b.nx)/b.nw).toFixed(3),+((p.y-b.ny)/b.nh).toFixed(3)]};
@@ -185,6 +194,9 @@ document.addEventListener('pointermove',e=>{if(!drawing)return;e.preventDefault(
 const endDraw=()=>{if(!drawing)return;const{i,st}=drawing;drawing=null;if(st.p.length===1)st.p.push([st.p[0][0]+.005,st.p[0][1]+.005]);const n=D.nails[i];n.draw=(n.draw||[]).concat([st]).slice(-40);D.sel=[0,0,0,0,0].map((_,k)=>k===i?1:0);refreshDesigner()};
 document.addEventListener('pointerup',endDraw);document.addEventListener('pointercancel',endDraw);
 document.addEventListener('click',e=>{const t=e.target;if(!$('designer')||!$('designer').contains(t))return;
+ const hc=t.closest('[data-hcn]');if(hc){D.nails.forEach((n,i)=>{if(!D.sel[i]||!n.h.includes(hc.dataset.hcn))return;n.hc=Object.assign({},n.hc);if(hc.dataset.hcc)n.hc[hc.dataset.hcn]=hc.dataset.hcc;else delete n.hc[hc.dataset.hcn]});return refreshDesigner()}
+ const op=t.closest('[data-opn]');if(op){const q=op.dataset.opp.split(',').map(Number);D.nails.forEach((n,i)=>{if(!D.sel[i]||!n.o.includes(op.dataset.opn))return;n.op=Object.assign({},n.op,{[op.dataset.opn]:q})});D.place=null;return refreshDesigner()}
+ const ol=t.closest('[data-opl]');if(ol){D.place=D.place===ol.dataset.opl?null:ol.dataset.opl;if(D.place){D.draw.on=false;toast('👆 在放大的指甲上點一下，「'+D.place+'」就會移到那裡');const h=$('hand');if(h)h.scrollIntoView({block:'nearest'})}return refreshDesigner()}
  if(t.closest('#drawTg')){D.draw.on=!D.draw.on;if(D.draw.on)toast('在放大的指甲上直接用手指／滑鼠畫，畫的時候不會切換指甲');return refreshDesigner()}
  const dc=t.closest('[data-dc]');if(dc){D.draw.c=dc.dataset.dc;return refreshDesigner()}
  const dw=t.closest('[data-dw]');if(dw){D.draw.w=+dw.dataset.dw;return refreshDesigner()}
@@ -227,7 +239,7 @@ function suggest(tags,excl){const pick=(k,n)=>owned(k).filter(x=>I(x).t.some(t=>
  const a=[...pick('c',3),...pick('d',2).filter(x=>x!=='單色'),...pick('h',1),...pick('o',2)];return a.length?a.join('、'):'去材料商店補貨'}
 function designScore(v,N,secs){
  const c=getC(v.cid),P=PERSONAS[c.pi],J=JOBS[c.ji],rows=[];let tip='';
- const sp=v.type==='spec'||v.type==='monthly'?[60,180]:[90,240];const spd=secs<=sp[0]?1:secs>=sp[1]?0:1-(secs-sp[0])/(sp[1]-sp[0]);
+ const sp=v.type==='spec'||v.type==='monthly'?[120,360]:[180,480];const spd=secs<=sp[0]?1:secs>=sp[1]?0:1-(secs-sp[0])/(sp[1]-sp[0]);
  if(v.type==='spec'||v.type==='monthly'){let a=0;const miss=[];
   v.target.forEach((t,i)=>{const n=N[i];let cm=0,dm=0;if(n.c)cm=n.c===t.c?1:Math.max(0,1-dist(I(n.c).h,I(t.c).h)/110)*.6;if(n.d||n.ds)dm=(same(DS(n),DS(t))?.5:0)+(same(n.h,t.h)?.25:0)+(same(n.o,t.o)?.25:0);if(cm<1||dm<1)miss.push(['大拇指','食指','中指','無名指','小指'][i]);a+=.6*cm+.4*dm});
   rows.push(['正確度',a/5,85],['速度',spd,15]);tip=miss.length?`${miss.join('、')}跟客人要的不一樣`:'完全照客人要的做 👍';}
@@ -256,13 +268,13 @@ function timelineHTML(){const T=S.today;if(!T||!T.clock||!['serve','night'].incl
  const a=600,b=Math.max(1320,T.clock+20),P=m=>clamp((m-a)/(b-a)*100,0,100);
  const ticks=T.appt.map((m,i)=>{const done=i<T.qi||(i===T.qi&&S.phase==='night'),cur=i===T.qi&&S.phase==='serve';return `<i class="tk ${done?'d':''} ${cur?'c':''}" style="left:${P(m)}%" title="${hm(m)}"></i>`}).join('');
  return `<div class="tl"><div class="tlb"><span class="biz" style="left:${P(OPEN_T)}%;width:${P(CLOSE_T)-P(OPEN_T)}%"></span>${ticks}<b class="now" style="left:${P(T.clock)}%"></b></div><div class="tll"><span>10:00</span><span>${T.appt.map((m,i)=>i===T.qi&&S.phase==='serve'?`<em>下一位 ${hm(m)}</em>`:'').join('')||'營業 11:00–21:00'}</span><span>${hm(b)}</span></div></div>`}
-const NEEDS=[['water','💧','口渴'],['food','🍙','肚子餓'],['wc','🚻','想上廁所']],NEED_RATE={water:.18,food:.13,wc:.13};
+const NEEDS=[['water','💧','口渴'],['food','🍙','肚子餓'],['wc','🚻','想上廁所']],NEED_RATE={water:.1,food:.075,wc:.09};
 function ensureNeeds(){const T=S.today;if(T&&!T.needs){T.needs={water:rint(20,40),food:rint(15,45),wc:rint(5,25)};T.warned={};T.self={water:0,meal:0,snack:0,coffee:0,wc:0,hold:0}}}
 function needTick(){const T=S.today;if(!T||!T.clock)return;ensureNeeds();if(T.parcelAt&&T.clock>=T.parcelAt&&!T.parcelToast&&S.phase==='serve'){T.parcelToast=1;setTimeout(()=>toast('📮 快遞到了！有空記得點貨（店務清單）'),1200)}if(T.needT==null){T.needT=T.clock;return}const dt=T.clock-T.needT;T.needT=T.clock;if(dt<=0)return;
  NEEDS.forEach(([k,ic,nm])=>{T.needs[k]=clamp(T.needs[k]+dt*NEED_RATE[k]*(k==='water'&&hot()&&S.broken.ac?1.5:1),0,100);
   if(T.needs[k]>=80&&!T.warned[k]){T.warned[k]=1;setTimeout(()=>toast(`${ic} 美甲師${nm}了！點上方「美甲師狀態」照顧一下自己`),700)}});
- if(T.needs.food>=100||T.needs.water>=100){T.starve=(T.starve||0)+dt;if(!T.starveWarn){T.starveWarn=1;setTimeout(()=>toast('🥴 美甲師頭好暈…再不吃東西、喝水會暈倒！'),900)}}else T.starve=0;
- if(S.phase==='serve'&&!T.collapsed&&T.starve>=60){setTimeout(()=>collapse(T.needs.food>=100?'food':'water'),400);return}
+ if(T.needs.food>=100||T.needs.water>=100){T.starve=(T.starve||0)+dt;if(!T.starveWarn){T.starveWarn=1;setTimeout(()=>toast('🥴 美甲師頭好暈…再不吃東西、喝水會暈倒！'),900)};if(T.starve>=100&&T.starveWarn===1){T.starveWarn=2;setTimeout(()=>toast('🚨 快撐不住了！馬上去「休息／店務」吃東西或喝水，不然會暈倒'),900)}}else{T.starve=0;T.starveWarn=0}
+ if(S.phase==='serve'&&!T.collapsed&&T.starve>=150){setTimeout(()=>collapse(T.needs.food>=100?'food':'water'),400);return}
  if(T.needs.wc>=100){T.needs.wc=5;T.warned.wc=0;T.self.hold++;T.clock+=6;T.needT=T.clock;const v=T.cur;if(S.phase==='serve'&&v&&S.step!=='greet'&&S.step!=='leave')v.mod=(v.mod||0)-5;setTimeout(()=>toast('😣 憋不住了！丟下客人衝廁所…（客人有點傻眼）'),900)}}
 function addMin(m){const T=S.today;if(S.phase==='morning')T.selfMin=(T.selfMin||0)+m;else T.clock+=m}
 function needsHTML(){const T=S.today;if(!T||!T.needs||!['morning','serve','night'].includes(S.phase))return '';
@@ -317,6 +329,7 @@ function selfSheet(brk){const T=S.today;ensureNeeds();needTick();const v=T.cur,m
  $('selfOk').onclick=()=>{if(S.anim)return toast('等美甲師走回來喔');close();if(brk){nextCustomer()}else if(S.phase==='morning')render()};
 }
 document.addEventListener('click',e=>{const z=e.target.closest('#zoomBtn');if(z){S.zoomPref=!document.body.classList.contains('zoom');document.body.classList.toggle('zoom',S.zoomPref);z.textContent=S.zoomPref?'↩ 縮小，看店內':'🔍 放大手部';save();const R=document.querySelector('.right'),st=document.querySelector('.right .stage');if(R&&st&&S.zoomPref)setTimeout(()=>{R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top},30);return}});
+document.addEventListener('click',e=>{if(e.target.closest('#rqChat')){S.chatOpen=true;renderChatDock();const cd=$('chatDock');if(cd)cd.scrollIntoView({block:'nearest'});return}});
 document.addEventListener('click',e=>{if(e.target.closest('#selfBtn')&&!document.body.classList.contains('busy'))selfSheet()});
 function timelapse(t){const m=t.to-t.from;let el=document.getElementById('lapse');if(!el){el=document.createElement('div');el.id='lapse';document.querySelector('.stagewrap').appendChild(el)}
  el.innerHTML=`<b>⏩ 縮時中</b><span>${esc(t.txt)}　+${m>=60?Math.floor(m/60)+' 小時'+(m%60?' '+m%60+' 分':''):m+' 分鐘'}</span>`;el.className='on';
@@ -507,7 +520,7 @@ function renderMorning(){
  $('main').innerHTML=`<div class="card"><h2>☀️ 開店前準備</h2><p class="small">直接點上面店裡發亮「!」的東西來準備開店，清單可以從畫面左上角展開。</p>${evs}${log?`<div class="logs">${log}</div>`:''}
  <button class="big" id="openShop" ${can?'':'disabled'}>${can?'開門營業 🔓':`還差：${TASKS.filter(t=>t.req&&!T.tasks[t.id]).map(t=>t.t).join('、')}`}</button></div>`;
  $('main').querySelectorAll('[data-ev]').forEach(b=>b.onclick=()=>doEvent(+b.dataset.ev,b.dataset.do));
- $('openShop').onclick=()=>{T.queue=buildQueue();T.qi=0;T.clock=Math.max(T.clock||OPEN_T,OPEN_T);const gap=T.queue.length<=3?180:150;T.appt=T.queue.map((_,i)=>OPEN_T+i*gap);S.phase='serve';genChores();if(T.story)setTimeout(()=>toast(T.story),1400);nextCustomer()};
+ $('openShop').onclick=()=>{T.queue=buildQueue();T.qi=0;T.clock=Math.max(T.clock||OPEN_T,OPEN_T);const gap=T.queue.length<=3?200:160;T.appt=T.queue.map((_,i)=>OPEN_T+i*gap);S.phase='serve';genChores();if(T.story)setTimeout(()=>toast(T.story),1400);nextCustomer()};
 }
 function doTask(id){
  const T=S.today;if(T.tasks[id])return;
@@ -633,7 +646,7 @@ function careFX0(k){
 function reqbarHTML(){const v=S.today.cur,c=getC(v.cid),P=PERSONAS[c.pi],J=JOBS[c.ji];
  const typeN={spec:'指定款',wish:'許願款',free:'不挑款',monthly:'限定款'}[v.type],typeC={spec:'#7a9cc6',wish:'#c58ac0',free:'#e0a04a',monthly:'#d2687f'}[v.type];
  const kn=[];if(c.known.persona)kn.push(`風格：${P.n}`);if(c.known.job)kn.push(J.n+(J.max!=null?`・飾品≤${J.max}指`:''));if(c.known.shape||v.shape)kn.push('甲型：'+(v.shape||c.shape));if(c.known.budget)kn.push(`預算≤${money(P.budget[1])}`);
- return `<div class="reqbar"><div class="rq1"><b>${esc(c.name)}</b><span class="badge" style="background:${typeC}">${typeN}</span>${v.festWant?'<span class="badge" style="background:#ff9f43">🎉 應景</span>':''}</div><div class="rq2">${esc(v.text||'')}</div>${kn.length?`<div class="rq3">📒 ${kn.map(esc).join('　')}</div>`:''}</div>`}
+ return `<div class="reqbar"><div class="rq1"><b>${esc(c.name)}</b><span class="badge" style="background:${typeC}">${typeN}</span>${v.festWant?'<span class="badge" style="background:#ff9f43">🎉 應景</span>':''}</div><div class="rq2">${esc(v.text||'')}</div>${kn.length?`<div class="rq3">📒 ${kn.map(esc).join('　')}</div>`:''}<button class="rqchat" id="rqChat" type="button">💬 跟她聊天（還能問 ${Math.max(0,maxQ()-v.asked.length)} 題）</button></div>`}
 function custCard(){
  const v=S.today.cur,c=getC(v.cid),P=PERSONAS[c.pi],J=JOBS[c.ji];
  const typeN={spec:'指定款',wish:'許願款',free:'不挑款',monthly:'限定款'}[v.type],typeC={spec:'#7a9cc6',wish:'#c58ac0',free:'#e0a04a',monthly:'#d2687f'}[v.type];

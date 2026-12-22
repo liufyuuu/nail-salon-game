@@ -278,7 +278,9 @@ body.zoom #hand{max-width:none}
 body.zoom .stage{position:sticky;top:0;z-index:4;background:#fff;border-radius:0 0 16px 16px;box-shadow:0 6px 12px -6px rgba(160,85,106,.25);padding-top:4px}
 body.zoom .quote{position:relative;top:auto}
 @media (max-width:759px),(max-aspect-ratio:5/4){
- body.zoom .left{display:none}
+ body.zoom .left>*:not(.stagewrap){display:none}
+ body.zoom .stagewrap>*:not(#chatDock){display:none}
+ body.zoom .stagewrap{margin:0;padding:0;min-height:0;box-shadow:none;background:none}
  body.zoom .right{padding-top:0;border-top:none}
  body.zoom #hand{max-height:34vh;max-height:34dvh;width:100%}
 }
@@ -315,6 +317,8 @@ body.zoom .bighand{width:100%;max-height:44vh;max-height:44dvh;display:block;mar
 .reqbar{background:#fff8f9;border:1.5px solid #f3dfe4;border-radius:12px;padding:6px 10px;margin:0 0 6px;font-size:13px}.reqbar .rq1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.reqbar .rq2{margin-top:2px;color:#3a2a30;line-height:1.45}.reqbar .rq3{margin-top:2px;color:#8a7479;font-size:12px}
 .stage .reqbar~#zoomBtn{top:auto;bottom:6px}
 .stage #quote{margin:0 0 4px}
+.rqchat{margin-top:6px;width:100%;border:1.5px solid var(--accent);background:#fff;color:var(--accent);border-radius:10px;padding:6px;font-weight:700;font-size:13px}
+.adj{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}.adjrow{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 1px 4px rgba(160,85,106,.1)}.adjrow b{display:block;font-size:13px;margin-bottom:6px}.adjrow .dcols button.orig{width:auto;padding:0 8px;border-radius:12px;background:#fff;font-size:12px;border:1.5px solid #ddd}.adjrow .dcols button.orig.on{border-color:var(--accent)}
 </style>
 <div id="toast"></div>
 <div id="modal"><div id="sheet"></div></div>
