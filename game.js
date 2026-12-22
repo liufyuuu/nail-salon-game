@@ -57,7 +57,7 @@ const STEP_TXT={greet:'迎賓、換鞋、洗手',check:'看甲況、討論',prep
 function advStep(from,to){const T=S.today,v=T&&T.cur;if(!v||!T.clock)return;
  {const want=MUSIC_MAP[v.ans&&v.ans.music];v.mSteps=(v.mSteps||0)+1;if(S.music&&BGM.on){if(want===S.station)v.mHit=(v.mHit||0)+1;else if(['rock','edm'].includes(S.station)&&['chill','jazz'].includes(want))v.mBad=(v.mBad||0)+1}}let m=STEP_MIN[from]||0;
  if(from==='prep'&&v.cond&&v.cond.old)m+=15;
- if(from==='design'){const N=v.nails||[];m=Math.round((50+N.reduce((a,n)=>a+DS(n).length*3+n.h.length*4+n.o.length*1.5+(n.draw&&n.draw.length?6:0),0))*spdM());m=clamp(m,40,95)}
+ if(from==='design'){const N=v.nails||[];m=Math.round((50+N.reduce((a,n)=>a+DS(n).length*3+n.h.length*4+n.o.length*1.5+(n.draw&&n.draw.length?6:0),0))*spdM());m=clamp(m,40,95);v._dsgFrom=T.clock}
  if(from==='care'&&v.skipCare)m=0;
  if(m>0){T._tl={from:T.clock,to:T.clock+m,txt:STEP_TXT[from]||''}}
  T.clock+=m;if(['check','prep','design','cure'].includes(from))setTimeout(maybeIncident,600)}
@@ -716,8 +716,11 @@ function renderServe(){
  if(st==='cure'){
   h+=`<div class="card"><p class="small">設計好了！照燈後順便檢查邊緣、做最後修整。${S.broken.lamp?'<b class="warn">燈壞了，可能照不乾！</b>':`（${EQ('lamp').tiers[S.eq.lamp][0]}）`}</p>
   <div class="stage">${zoomBtnHTML()}<svg viewBox="-42 6 340 236" class="bighand">${handSVG(v.nails,null,'cu',false)}${v.checking?checkFX():''}</svg></div>
-  <button class="big" id="cureBtn">💡 照燈＋檢查修整</button></div>`;
+  <button class="big" id="cureBtn">💡 照燈＋檢查修整</button>${v.checking||v.cured?'':'<button class="big ghost" id="backDesign">← 回上一步修改設計</button>'}</div>`;
   $('main').innerHTML=h;
+  const bd=$('backDesign');if(bd)bd.onclick=()=>{if(S.anim||document.body.classList.contains('busy')||v.checking||v.cured)return;const T=S.today;
+   if(v._dsgFrom!=null&&T.clock>v._dsgFrom){T.clock=v._dsgFrom;T._tl=null}v._dsgFrom=null;
+   D.nails=JSON.parse(JSON.stringify(v.nails));D.sel=[1,1,1,1,1];D.idp='h';S.step='design';T.lastStep='design';T.lastStepC=v.cid;save();render();toast('↩ 回到設計，可以繼續修改')};
   $('cureBtn').onclick=()=>{if(S.anim||document.body.classList.contains('busy'))return;
    const k=FAST()?.45:1,secs=Math.max(.8,k*spdM()*(HP('完美主義')?1.2:1)*eff('lamp','cure',2)*(S.broken.lamp?1.8:1)*1.2);
    S.curing=1;S.anim={kind:'cure',ms:secs*1000};$('scene').innerHTML=sceneSVG(S,c);S.anim=null;{const bh=document.querySelector('.right .bighand');if(bh)bh.insertAdjacentHTML('beforeend',cureFX(secs*1000))}document.body.classList.add('busy');$('cureBtn').textContent='照燈中…';
