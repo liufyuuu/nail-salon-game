@@ -81,8 +81,8 @@ var Tutorial = (function () {
       if (el) { const R = el.closest('.right'); if (R) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
       box.innerHTML = `<div class="tg"><svg viewBox="0 0 80 96" class="tav">${chibi(40,90,{k:1.1,skin:'#f3d2bd',hair:'#5a3a2a',shirt:'#2b2b2d',hs:'wave',face:1,apron:1})}</svg><div class="tt"><b>Momo 前輩</b><p>${st.t}</p>
         <div class="tb">${st.info ? '<button class="tok">知道了 →</button>' : '<span class="thint">👆 點亮起來的地方</span>'}<button class="tskip">跳過教學</button></div></div></div>`;
-      box.querySelector('.tskip').onclick = () => { G.S.tutOff = true; G.save(); hide(); };
-      const ok = box.querySelector('.tok'); if (ok) ok.onclick = () => { G.S.tutDone.push(st.id); G.save(); curId = null; tick(); };
+      box.querySelector('.tskip').onclick = () => { window.track && track('tutorial_skip', { step: st.id }); G.S.tutOff = true; G.save(); hide(); };
+      const ok = box.querySelector('.tok'); if (ok) ok.onclick = () => { if (st.id === 'tools' && window.track) track('tutorial_done'); G.S.tutDone.push(st.id); G.save(); curId = null; tick(); };
     }
     box.style.display = 'block';
     if (el) {

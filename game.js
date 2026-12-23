@@ -621,7 +621,7 @@ function maybeIncident(){const T=S.today;if(!T||S.phase!=='serve'||T.collapsed)r
    $('fixNow').onclick=()=>{if(S.cash<c)return toast('現金不夠…只能先撐著');S.cash-=c;S.m.cost.repair+=c;S.today.costs+=c;S.broken[id]=0;S.cond[id]=Math.max(S.cond[id],70);S.today.clock+=30;close();save();render();toast('🔧 師傅修好了，客人等了一下')};
    $('fixLater').onclick=()=>{close();save();render()}},1300)}}
 document.addEventListener('click',e=>{const sp=e.target.closest('[data-mess]');if(!sp||S.phase!=='serve')return;const T=S.today,i=+sp.dataset.mess;T.mess=(T.mess||[]).filter(x=>x!==i);T.clock+=3;save();toast('🧽 清乾淨了！');render()});
-function collapse(kind){const T=S.today;if(T.collapsed)return;T.collapsed=1;clearTimeout(animT);S.anim=null;document.body.classList.remove('busy');document.body.classList.remove('zoom');const days=kind==='food'?2:1,med=kind==='food'?2200:1500,v=T.cur;
+function collapse(kind){const T=S.today;if(T.collapsed)return;window.track&&track('faint',{kind,game_day:S.day});T.collapsed=1;clearTimeout(animT);S.anim=null;document.body.classList.remove('busy');document.body.classList.remove('zoom');const days=kind==='food'?2:1,med=kind==='food'?2200:1500,v=T.cur;
  S.sickDays=days;S.cash-=med;S.m.cost.repair+=med;T.costs+=med;S.rep=clamp(S.rep-3,0,100);
  const left=T.queue?T.queue.length-T.qi-(v?1:0):0;T.qi=T.queue?T.queue.length:0;T.cur=null;close();
  open(`<h2>😵 美甲師${kind==='food'?'低血糖':'脫水'}暈倒了！</h2><p>${kind==='food'?'一整天沒好好吃飯，眼前一黑…':'太久沒喝水，頭好暈…'}被送到醫院吊點滴。</p>
@@ -654,7 +654,7 @@ function tripConfirm(id){const t=TRIPS.find(x=>x.id===id),rent=Math.round(RENT/P
  <div class="pvrow"><button class="big ghost" id="tcNo">再想想</button><button class="big" id="tcGo">出發 ✈️</button></div>`);
  $('tcNo').onclick=tripSheet;$('tcGo').onclick=()=>{if(S.cash<t.cost)return toast('現金不夠');S.cash-=t.cost;S.m.cost.travel=(S.m.cost.travel||0)+t.cost;if(S.today)S.today.costs=(S.today.costs||0)+t.cost;
   S.trip={id,left:t.days,day:0,insp:0,got:[],log:[]};const d0=mn?S.day:S.day+1;S.roster.forEach(c=>{if(c.booked>=d0&&c.booked<d0+t.days)c.booked+=t.days});if(S.travel.wish===id)S.travel.wish=null;close();save();
-  if(mn)tripDay();else{render();toast(`🧳 行李收好了，明天出發去${t.n}！`)}}}
+  window.track&&track('trip',{place:t.id,game_day:S.day});if(mn)tripDay();else{render();toast(`🧳 行李收好了，明天出發去${t.n}！`)}}}
 function tripDay(){const t=TRIPS.find(x=>x.id===S.trip.id),rent=Math.round(RENT/PER_MONTH);S.cash-=rent;S.m.cost.rent+=rent;
  S.today={tasks:{},events:[],qi:0,queue:[],earn:0,costs:rent,results:[],dayM:genMissions(),closed:1,trip:1};
  S.trip.day++;S.trip.left--;S.trip.done=0;const pool=t.acts.map((a,i)=>i).sort(()=>Math.random()-.5);S.trip.opts=pool.slice(0,3);S.phase='trip';save();render()}
@@ -932,6 +932,7 @@ function renderNight(){
  if(!T.closed){
   const rent=Math.round(RENT/PER_MONTH),util=120+(hot()&&!S.broken.ac?[180,120,90][S.eq.ac]:40);
   S.cash-=rent+util;S.m.cost.rent+=rent;S.m.cost.util+=util;T.costs+=rent+util;
+  window.track&&track('day_end',{game_day:S.day,served:T.results.length,value:Math.round(T.earn),avg_sat:T.results.length?Math.round(T.results.reduce((a,r)=>a+(r.sat||0),0)/T.results.length):0,lv:lvInfo().lv});
   if(!T.dayM.some(m=>m.id==='nobad'&&m.done)&&!T.results.some(r=>r.post))bump('nobad');
   if(T.clock>CLOSE_T){const ot=Math.round((T.clock-CLOSE_T)/60*90);T.ot=ot;S.cash-=ot;S.m.cost.util+=ot;T.costs+=ot}
   if(T.chores&&T.chores.some(x=>x.id==='account'&&!x.done)&&Math.random()<.3){T.lostAcc=200;S.cash-=200;T.costs+=200}
@@ -1009,7 +1010,7 @@ function matShop(tab){
  <div class="shopgrid">${items.map((it,i)=>`<button class="item ${it.own||it.lv>L||S.cash<it.p?'dim':''}" data-i="${i}">${it.pic}<span>${it.n}${it.desc?` <small style="color:var(--mute);display:inline">${it.desc}</small>`:''}<small>${it.own?'✓ 已擁有':it.lv>L?`🔒 Lv.${it.lv}`:money(it.p)}</small></span></button>`).join('')}</div><button class="big ghost" id="cl">關閉</button>`);
  sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>matShop(b.dataset.t));
  sheet.querySelectorAll('.item').forEach(b=>b.onclick=()=>matPreview(items[+b.dataset.i],tab,L));
- const buyMat=it=>{if(it.own||S.cash<it.p||it.lv>L)return;S.cash-=it.p;S.m.cost.stock+=it.p;if(S.today)S.today.costs+=it.p;
+ const buyMat=it=>{if(it.own||S.cash<it.p||it.lv>L)return;window.track&&track('buy',{item:it.n,value:it.p});S.cash-=it.p;S.m.cost.stock+=it.p;if(S.today)S.today.costs+=it.p;
   if(tab==='c')COLORS.filter(c=>c.fam===it.fam).forEach(c=>S.own.push(c.n));else S.own.push(it.n);toast(`買了「${it.n}」`);save();render();matShop(tab)};matShop._buy=buyMat;
  $('cl').onclick=()=>{close();render()};
 }
@@ -1082,6 +1083,8 @@ render();
 patchCheck();
 setTimeout(cloudLoad,50);
 if(S.day>1&&!S.tutDone)S.tutOff=true;
+{let f=null;try{f=+localStorage.getItem('nailShop_first')||0;if(!f){f=Date.now();localStorage.setItem('nailShop_first',f)}}catch(e){}
+ const since=f?Math.floor((Date.now()-f)/864e5):0;window.track&&track('open',{game_day:S.day||0,days_since_first:since,returning:since>0?1:0,lv:lvInfo().lv});}
 Tutorial.init({get S(){return S},save,ready:()=>{const b=document.getElementById('openShop');return !!b&&!b.disabled},cur:()=>S.today&&S.today.cur});
 window._dbg=()=>({S,hm,D,render});
 }
