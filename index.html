@@ -54,7 +54,7 @@ input{font:inherit;font-size:16px}
 </style>
 <div class="wrap"><div class="layout"><div class="left">
 <div id="hdr"></div>
-<button id="menuBtn" type="button" aria-label="選單">☰</button><div id="tools"><button data-tool="fs">⛶ 全螢幕</button><button data-tool="tut">📖 教學</button><button data-tool="fb">🐞 回報</button><button data-tool="music">🎵 音樂：關</button><button data-tool="fast">⏩ 快速：關</button><button data-tool="artist">👩‍🎨 美甲師</button><button data-tool="event">🎉 活動</button><button data-tool="trip">✈️ 旅行</button><button data-tool="look">🏠 店面風格</button><button data-tool="eq">🛠 設備</button><button data-tool="mat">🎨 材料</button><button data-tool="feed">🧵 評價</button><button data-tool="roster">📒 熟客</button><button data-tool="report">📊 月報</button><button data-tool="rank">🏆 排行</button><button data-tool="save">💾 存檔</button><button data-tool="reset">↺ 重來</button><span id="cloudSt" class="cst"></span></div>
+<button id="menuBtn" type="button" aria-label="選單">☰</button><div id="tools"><button data-tool="fs">⛶ 全螢幕</button><button data-tool="tut">📖 教學</button><button data-tool="fb">🐞 回報</button><button data-tool="music">🎵 音樂：關</button><button data-tool="fast">⏩ 快速：關</button><button data-tool="artist">👩‍🎨 美甲師</button><button data-tool="event">🎉 活動</button><button data-tool="trip">✈️ 旅行</button><button data-tool="book">📚 圖鑑</button><button data-tool="look">🏠 店面風格</button><button data-tool="eq">🛠 設備</button><button data-tool="mat">🎨 材料</button><button data-tool="feed">🧵 評價</button><button data-tool="roster">📒 熟客</button><button data-tool="report">📊 月報</button><button data-tool="rank">🏆 排行</button><button data-tool="save">💾 存檔</button><button data-tool="reset">↺ 重來</button><span id="cloudSt" class="cst"></span></div>
 <div class="stagewrap"><div id="scene"></div><div id="dock"></div><div id="chatDock"></div></div></div><div class="right">
 
 <style>
@@ -459,6 +459,11 @@ body.gm .cdock{position:fixed!important;top:auto!important;bottom:14px!important
 .dtabs.tin{display:none;margin:2px 8px 4px;padding:0;background:none}
 @media (max-width:559px),(max-aspect-ratio:5/4){body.zoom .dtabs.tin{display:flex}body.zoom .dtabs.tout{display:none}}
 body.gm #modal{z-index:40}body.gm #toast{z-index:45}
+.stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:6px;margin:6px 0 10px}
+.stamps>div{background:#f6eef0;border-radius:12px;padding:8px 4px;text-align:center;opacity:.55}.stamps>div.on{background:#fff;opacity:1;box-shadow:0 0 0 2px #f2b7c5}
+.stamps span{display:block;font-size:24px}.stamps small{display:block;font-size:11px;color:#6a5058;line-height:1.25}
+.lgcal{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.lgcal>div{background:#f6eef0;border-radius:12px;padding:6px 2px;text-align:center;font-size:11px}.lgcal>div.got{background:#ffe3ea}.lgcal>div.now{box-shadow:0 0 0 2px var(--accent);background:#fff}.lgcal span{display:block;font-size:20px}.lgcal b{font-size:11px}
+.evbox.teaser{background:#f1ecff}.evbox.story{background:#fff0f4}
 </style>
 <div id="toast"></div>
 <div id="modal"><div id="sheet"></div></div>

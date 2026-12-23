@@ -28,6 +28,8 @@ if(!S.look)S.look={wall:'pink',floor:'wood',awn:'pink',poster:'none',deco:[]};if
 EQUIP.forEach(e=>{if(S.eq[e.id]==null)S.eq[e.id]=0;if(S.cond[e.id]==null)S.cond[e.id]=100});
 if(!S.artist)S.artist=freshS().artist;
 if(!S.travel)S.travel={wish:null,been:{},souv:[],insp:null};
+if(!S.nameFix2){S.nameFix2=1;(S.roster||[]).forEach(c=>{if(c.story)return;if(/^[\u4e00-\u9fff]{3}$/.test(c.name)||/^[A-Za-z]+ [\u4e00-\u9fff]$/.test(c.name)){let n,k=0;do{n=Math.random()<.55?rand(NICK):rand(CN_NICK.filter(x=>x.length<=2))}while(S.roster.some(x=>x.name===n)&&k++<30);c.name=n}})}
+if(!S.stories)S.stories={};
 if(!Array.isArray(S.artist.pers))S.artist.pers=[S.artist.pers||'溫柔'];
 if(!S.artist.acc){S.artist.acc=[];S.artist.accC='#e8899c'}
 }
@@ -72,9 +74,10 @@ const open=h=>{sheet.innerHTML=h;modal.classList.add('on');sheet.scrollTop=0},cl
 modal.addEventListener('click',e=>{if(e.target===modal)close()});
 
 // ================= 客人 =================
+const CN2=CN_NICK.filter(n=>!/^[\u4e00-\u9fff]{3,}$/.test(n));const genNick=()=>Math.random()<.55?rand(NICK):rand(CN2);
 function newRosterCust(){
  const sn=rand(SURNAMES);
- let name;for(let k=0;k<40;k++){const r=Math.random();name=r<.38?rand(NICK):r<.68?rand(CN_NICK):r<.8?rand(NICK)+' '+sn:sn+rand(GIVEN);if(k>25)name=rand(NICK)+' '+sn;if(!S.roster.some(c=>c.name===name))break}
+ let name;for(let k=0;k<40;k++){name=genNick();if(k>25)name=rand(NICK)+' '+rand('ABCDEFGHJKLMNPRSTWY'.split(''))+'.';if(!S.roster.some(c=>c.name===name))break}
  const r=Math.random();
  const c={id:S.nid++,name,skin:rand(SKINS),hair:rand(HAIRS),shirt:rand(['#f7c6cf','#c7dff0','#fbe3a8','#cfe8c5','#e2d1f0','#f9d3b4']),
   pi:rint(0,PERSONAS.length-1),ji:rint(0,JOBS.length-1),visits:0,lastSat:null,known:{},notes:[],booked:null,
@@ -89,7 +92,7 @@ function buildQueue(){
  S.roster.filter(c=>c.booked===S.day).forEach(c=>{if(q.length<n2)q.push(c.id)});
  const ref=S.roster.find(c=>c.visits>=3&&(c.lastSat||0)>=85&&!c.referred&&Math.random()<.35);
  if(ref&&q.length<n2){ref.referred=1;const f=newRosterCust();f.refBy=ref.id;q.push(f.id);S.today.story=`👭 熟客 ${ref.name} 今天介紹朋友來！`}
- if(S.day>3&&Math.random()<.07&&q.length<n2){const f=newRosterCust();f.influ=rint(8,60)*1000;f.trait=null;q.splice(rint(0,q.length),0,f.id);S.today.story=(S.today.story?S.today.story+'　':'')+`📸 聽說今天有網紅要來！`}
+ if((S.today.forceInflu||(S.day>3&&Math.random()<.07))&&q.length<n2){S.today.forceInflu=0;const f=newRosterCust();f.influ=rint(8,60)*1000;f.trait=null;q.splice(rint(0,q.length),0,f.id);S.today.story=(S.today.story?S.today.story+'　':'')+`📸 聽說今天有網紅要來！`}
  while(q.length<n2){
   const pool=S.roster.filter(c=>!q.includes(c.id)&&c.visits>0&&c.booked!==S.day&&(c.lastSat||0)>=55&&S.day-(c.lastDay||0)>=7);
   const retP=Math.min(.55,.15+S.roster.length/160);
@@ -106,6 +109,7 @@ function makeVisit(c){
  const v={cid:c.id,type,asked:[],ans:{},flags:{},prep:{},care:{},ev:{},budget:Math.round(P.budget[0]+Math.random()*(P.budget[1]-P.budget[0])),needToilet:Math.random()<.3,
   plan:type==='free'?rand(PLANS):{s:'就想說來換個指甲～',t:[]},greet:rand(GREET)};
  if(c.known.shape&&!c.shapeAny)v.shape=c.shape;
+ if(c.story&&S.stories[c.story]&&!S.stories[c.story].done){const ST=STORIES.find(x=>x.id===c.story),ch=S.stories[c.story].ch;v.story={id:c.story,ch};v.greet=ST.ch[ch].t;if(v.type==='monthly')v.type='wish'}
  v.prep={shape:true,buff:true};
  v.cond={old:Math.random()<(c.visits?.75:.45)?rand(COLORS).h:null,cut:Math.random()<.5,thin:Math.random()<.2};
  if(type==='spec'){const col=rand(owned('c')),dd=rand(owned('d')),H=owned('h'),O=owned('o');
@@ -140,6 +144,7 @@ function startDay(){
  if(S.trip&&S.trip.left>0){return tripDay()}
  S.today={tasks:{},events:[],postBoost:S.nextPostBoost||0,walkin:0,qi:0,queue:null,earn:0,costs:0,results:[],sterilized:false,dayM:genMissions()};
  S.nextPostBoost=0;
+ storyTick();{const TM=S.tmrw;if(TM&&TM.day===S.day)applyTeaser(TM.k);S.tmrw=null}
  {const FE=festOf(S);if(FE&&gameMD(S).d===FE.d1)setTimeout(()=>toast(`${FE.ic} ${FE.n}開始了！限定素材上架，點「🎉 活動」看任務`),900);else if(FE&&!S.today.festToast){setTimeout(()=>toast(`${FE.ic} ${FE.n}活動進行中`),900)}}
  // 設備耗損與故障
  EQUIP.forEach(e=>{const w=eff(e.id,'wear',1);if(!w)return;S.cond[e.id]=clamp(S.cond[e.id]-w*(0.6+Math.random()*.8),0,100);
@@ -709,7 +714,36 @@ function tripEnd(){const R=S.trip,t=TRIPS.find(x=>x.id===R.id),TV=S.travel,first
  if(first)COLORS.filter(c=>c.fam===t.fam).forEach(c=>{if(!S.own.includes(c.n))S.own.push(c.n)});
  {const X=TRIP_X[t.id],D=TV.decor||(TV.decor=[]);if(!D.includes(X.deco[0])&&(R.deco||t.souv.every(s=>TV.souv.includes(s)))){D.push(X.deco[0]);S.rep=clamp(S.rep+2,0,100);setTimeout(()=>toast(`${X.deco[0]} 「${X.deco[1]}」擺進店裡了！客人會覺得店很有故事，聲望 +2`),3200)}}
  const v=clamp(2+Math.round(R.insp/2),2,10);TV.insp={v,until:S.day+7,from:t.n};S.rep=clamp(S.rep+R.got.length*.5,0,100);
+ {const RW={tw:5000,jp:12000,kr:8000,eu:40000,au:20000,sea:3000};TV.rgDone=TV.rgDone||{};const rg=t.rg;if(!TV.rgDone[rg]&&TRIPS.filter(x=>x.rg===rg).every(x=>TV.been[x.id])){TV.rgDone[rg]=1;S.cash+=RW[rg]||3000;S.rep=clamp(S.rep+3,0,100);setTimeout(()=>toast(`🛂 ${(TRIP_RG.find(x=>x[0]===rg)||[0,''])[1]} 護照集滿！獎金 ${money(RW[rg]||3000)}、聲望 +3`),4500)}
+  const ms=Math.floor(TV.souv.length/10);if(ms>(TV.souvMs||0)){S.cash+=2000*(ms-(TV.souvMs||0));TV.souvMs=ms;setTimeout(()=>toast(`🧳 紀念品收集到 ${ms*10} 個！獎金 NT$2,000`),5500)}}
  S.trip=null;save();setTimeout(()=>toast(`🏠 回來了！${first?`解鎖「${tripFam(t.fam).n}」20 色，`:''}接下來 7 天設計靈感 +${v}`),600);setTimeout(checkAch,2500)}
+// ================= 故事、預告、每日禮物、圖鑑 =================
+function storyTick(){STORIES.forEach(st=>{const R0=S.stories[st.id];if(R0&&!R0.done){const c0=getC(R0.cid);if(c0&&(!c0.booked||c0.booked<S.day))c0.booked=S.day+rint(0,2)}if(S.stories[st.id]||S.day<st.start)return;const c=newRosterCust();c.name=st.name;c.story=st.id;Object.assign(c,{skin:st.look.skin,hair:st.look.hair,shirt:st.look.shirt,trait:null});c.booked=S.day;S.stories[st.id]={cid:c.id,ch:0};S.today.story=(S.today.story?S.today.story+'　':'')+`${st.ic} 新的熟客故事開始了：${st.title}`})}
+function teaserHTML(){const T=S.today;if(!T.teaser){const nx=S.day+1;const st=STORIES.find(s=>{const R=S.stories[s.id];if(!R||R.done)return false;const c=getC(R.cid);return c&&c.booked===nx});
+  if(st){const R=S.stories[st.id];T.teaser={k:'story',txt:`${st.ic} ${st.name} 明天會來，她說「${st.ch[R.ch].t.slice(0,18)}…」`}}
+  else{const k=rand(Object.keys(TEASERS));T.teaser={k,txt:`${TEASERS[k].ic} ${TEASERS[k].t}`}}
+  S.tmrw={k:T.teaser.k,day:nx};save()}
+ if(T.mag&&!T.magDone){T.magDone=1;const avg=T.results.length?T.results.reduce((a,r)=>a+r.sat,0)/T.results.length:0;if(avg>=80){S.rep=clamp(S.rep+4,0,100);setTimeout(()=>toast('📰 你上雜誌了！聲望 +4'),800)}else setTimeout(()=>toast('📰 這次雜誌沒選上，下次加油'),800)}
+ return `<div class="evbox teaser"><b>🔮 明天預告</b><small>${esc(T.teaser.txt)}</small></div>`}
+function applyTeaser(k){const T=S.today;
+ if(k==='vip')T.forceInflu=1;
+ if(k==='mag')T.mag=1;
+ if(k==='rain'){T.rain=1;setTimeout(()=>toast('🌧️ 下大雨了，今天每位客人多給小費 NT$200'),1200)}
+ if(k==='sale'){T.sale=1;setTimeout(()=>toast('🏷️ 材料行今天 7 折！'),1200)}
+ if(k==='parcel'){const L=lvInfo().lv,cand=ALL.filter(x=>x.p&&x.lv<=L+2&&!S.own.includes(x.n)&&x.kind!=='c');if(cand.length){const it=rand(cand);S.own.push(it.n);setTimeout(()=>toast(`📦 神秘包裹到了：「${it.n}」！`),1200)}else{S.cash+=1500;setTimeout(()=>toast('📦 神秘包裹裡是 NT$1,500 的禮券！'),1200)}}}
+function dailyGift(){const d=new Date(),key=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();const LG=S.login||(S.login={last:'',streak:0});if(LG.last===key||S.phase==='setup')return;
+ const y=new Date(d-864e5),yk=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();LG.streak=LG.last===yk?LG.streak%7+1:1;LG.last=key;
+ const i=LG.streak-1,cash=LOGIN_GIFTS[i];S.cash+=cash;let extra='';
+ if(LG.streak===7){const cand=ALL.filter(x=>x.p&&!S.own.includes(x.n)&&x.kind!=='c');if(cand.length){const it=rand(cand);S.own.push(it.n);extra=`＋稀有素材「${it.n}」`}}
+ save();window.track&&track('login',{streak:LG.streak});
+ setTimeout(()=>{open(`<h2>🎁 每日禮物・連續第 ${LG.streak} 天</h2><div class="sub">每天回來看看店，連續 7 天有大禮</div><div class="lgcal">${LOGIN_GIFTS.map((v,k)=>`<div class="${k<LG.streak?'got':''} ${k===i?'now':''}"><b>第 ${k+1} 天</b><span>${k===6?'🎁':'💰'}</span><small>${money(v)}${k===6?'＋稀有':''}</small></div>`).join('')}</div><p style="text-align:center">今天領到 <b>${money(cash)}</b>${extra}</p><button class="big" id="lgOk">收下 💕</button>`);$('lgOk').onclick=()=>{close();render()}},1500)}
+function bookSheet(tab){tab=tab||'pass';const TV=S.travel,T4=[['pass','🛂 護照'],['souv','🧳 紀念品'],['deco','🏠 擺飾'],['story','💌 熟客故事']];let body='';
+ if(tab==='pass')body=TRIP_RG.filter(([k])=>TRIPS.some(t=>t.rg===k)).map(([k,n])=>{const L=TRIPS.filter(t=>t.rg===k),got=L.filter(t=>TV.been[t.id]).length;return `<h3>${n} <small>${got}/${L.length}${(TV.rgDone||{})[k]?' · ✅ 已集滿':''}</small></h3><div class="stamps">${L.map(t=>`<div class="${TV.been[t.id]?'on':''}"><span>${TV.been[t.id]?t.ic:'？'}</span><small>${t.n}</small></div>`).join('')}</div>`}).join('')+'<p class="small">集滿一個地區的章有獎金和聲望。</p>';
+ if(tab==='souv'){const all=TRIPS.flatMap(t=>t.souv.map(s=>[t,s])),n=TV.souv.length;body=`<p class="small">已收集 ${n}/${all.length}　·　每收集 10 個送 NT$2,000</p><div class="stamps">${all.map(([t,s])=>`<div class="${TV.souv.includes(s)?'on':''}"><span>${TV.souv.includes(s)?'🧳':'？'}</span><small>${TV.souv.includes(s)?esc(s):t.n}</small></div>`).join('')}</div>`}
+ if(tab==='deco')body=`<p class="small">擺在店裡的牆上，每個讓客人滿意度 +1（最多 +3）</p><div class="stamps">${TRIPS.map(t=>{const X=TRIP_X[t.id],on=(TV.decor||[]).includes(X.deco[0]);return `<div class="${on?'on':''}"><span>${on?X.deco[0]:'？'}</span><small>${on?X.deco[1]:t.n}</small></div>`}).join('')}</div>`;
+ if(tab==='story')body=STORIES.map(st=>{const R=S.stories[st.id];const m=(S.memories||[]).find(x=>x.id===st.id);return `<div class="trip ${R?'':'lockd'}"><div class="tph"><b>${st.ic} ${st.title}</b><span>${!R?`第 ${st.start} 天開始`:R.done?'🎬 完結':`第 ${R.ch}/${st.ch.length} 集`}</span></div><small>${!R?'還沒遇到她':R.done?`平均滿意度 ${m?m.avg:'-'}・${esc(st.reward.txt)}`:R.ch?esc(st.ch[R.ch-1].t):'下次來會開始她的故事'}</small></div>`}).join('');
+ open(`<h2>📚 圖鑑</h2><div class="tabs">${T4.map(([k,n])=>`<button data-bk="${k}" class="${k===tab?'on':''}">${n}</button>`).join('')}</div>${body}<button class="big ghost" id="cl">關閉</button>`);
+ $('cl').onclick=close;sheet.querySelectorAll('[data-bk]').forEach(b=>b.onclick=()=>bookSheet(b.dataset.bk))}
 function nailPos(i){const b=nailBox(i);return{x:270-(b.nx+b.nw/2),y:248-(b.ny+b.nh/2),tip:248-b.ny,base:248-(b.ny+b.nh),w:b.nw}}
 function zoomBtnHTML(){return `<button id="zoomBtn" type="button">${document.body.classList.contains('zoom')?'↩ 縮小，看店內':'🔍 放大手部'}</button>`}
 function checkFX(){const P=[1,2,3,4].map(nailPos);
@@ -948,10 +982,18 @@ function finishVisit(){
  // 任務
  if(sat>=90)bump('hi90');if(pay>=1500)bump('upsell');if(v.care.oil&&v.care.cream&&v.care.massage)bump('care');if(c.visits>1)bump('regular');
  T.results.push({name:c.name,sat,pay,post:!!post&&post.bad});
+ if(T.rain){S.cash+=200;T.earn+=200;S.m.rev+=200}
+ let storyH='';if(v.story){const ST=STORIES.find(x=>x.id===v.story.id),R=S.stories[v.story.id],C=ST.ch[v.story.ch],okS=sat>=70;R.sc=(R.sc||[]);R.sc.push(sat);R.ch++;
+  storyH=`<div class="evbox story"><b>${ST.ic} ${ST.title}・第 ${v.story.ch+1}/${ST.ch.length} 集</b><small>${esc(okS?C.good:C.bad)}</small></div>`;
+  if(R.ch>=ST.ch.length){R.done=1;const avgS=R.sc.reduce((a,b)=>a+b,0)/R.sc.length,mul=avgS>=80?1:avgS>=65?.6:.3,cash=Math.round(ST.reward.cash*mul);S.cash+=cash;T.earn+=cash;S.rep=clamp(S.rep+ST.reward.rep*mul,0,100);if(ST.reward.fol)S.followers+=Math.round(ST.reward.fol*mul);
+   if(ST.reward.friends)for(let i=0;i<ST.reward.friends;i++){const f=newRosterCust();f.booked=S.day+rint(2,8)}
+   (S.memories=S.memories||[]).push({id:ST.id,day:S.day,avg:Math.round(avgS)});
+   storyH+=`<div class="evbox" style="background:#fff4e0"><b>🎬 故事完結！</b><small>${esc(ST.reward.txt)}<br>獎勵 ${money(cash)}　·　聲望 +${(ST.reward.rep*mul).toFixed(1)}　·　回憶收進「📚 圖鑑」</small></div>`}
+  else c.booked=S.day+rint(4,6)}
  save();
  const mood=sat>=75?'happy':sat>=55?'':'sad';
  open(`<div class="polaroid"><svg viewBox="-42 6 340 236">${handSVG(v.nails,null,'pf',false)}</svg><div class="cap"><span>${esc(S.store)} · ${calMonth()}/${dom()}</span><span>for ${esc(c.name)}</span></div></div><div class="resrow">${face({...c,oc:P.oc,acc:P.acc},mood)}<div><div class="score">${sat}<small> 滿意度</small></div></div></div>
- ${lvUp}<div class="say">${esc(c.name)}：「${sat>=90?'太喜歡了！下次還要找你 😍':sat>=75?'很喜歡～謝謝你！':sat>=55?'嗯…還可以啦':'唉…'}」</div>
+ ${lvUp}${storyH}<div class="say">${esc(c.name)}：「${sat>=90?'太喜歡了！下次還要找你 😍':sat>=75?'很喜歡～謝謝你！':sat>=55?'嗯…還可以啦':'唉…'}」</div>
  <h3>作品 ${ds.total} 分（占 60%）</h3>${ds.rows.map(x=>x[1]<0?`<div class="barrow warn"><span>${x[0]}</span><b></b><span>−${x[2]}</span></div>`:`<div class="barrow"><span>${x[0]}</span><b><i style="width:${Math.round(x[1]*100)}%"></i></b><span>${Math.round(x[1]*x[2])}/${x[2]}</span></div>`).join('')}
  <h3>服務 ${Math.round(svcSum)}/40</h3>${svc.map(x=>`<div class="barrow"><span>${x[0]}</span><b><i style="width:${clamp(x[1]/x[2],0,1)*100}%"></i></b><span>${Math.round(x[1])}/${x[2]}</span></div>`).join('')}
  ${extra<-2?`<div class="barrow warn"><span>其他扣分</span><b></b><span>${Math.round(extra)}</span></div>`:''}
@@ -985,6 +1027,7 @@ function renderNight(){
  <div class="tot"><span>今日收入</span><b>${money(T.earn)}</b></div><div><span>今日支出（房租、水電、材料、維修）</span><b>-${money(T.costs)}</b></div><div class="tot"><span>今日淨賺</span><b>${money(T.earn-T.costs)}</b></div></div>
  <p class="small">平均滿意度 ${avg}　·　粉絲 ${S.followers}　·　本月不重複客人 ${S.m.visitors.length} 位</p>
  ${contestDay?`<div class="ev" style="background:#fff8e6"><b>🏆 本週美甲比賽開始報名！</b><p>主題：「${T.ctTheme||(T.ctTheme=rand(CONTEST_THEMES).n)}」。前三名有獎金和聲望。</p><button class="big" id="bCt" style="margin-top:4px">報名參賽 ✨</button></div>`:''}
+ ${teaserHTML()}
  <div class="row2"><button id="bEq">🛠 設備</button><button id="bMat">🎨 材料</button></div>
  <button class="big" id="nextDay">${monthEnd?'看本月月報 📊':'明天繼續 →'}</button></div>`;
  if($('bGame'))$('bGame').onclick=()=>miniGame();$('bEq').onclick=()=>equipShop(false);$('bMat').onclick=()=>matShop('c');if($('bCt'))$('bCt').onclick=()=>{S.phase='contest';D.nails=Array.from({length:5},()=>blank('杏仁'));D.sel=[1,1,1,1,1];D.idp='ct';save();render()};
@@ -1041,9 +1084,10 @@ function equipShop(fromMorning){
 }
 function matShop(tab){
  const L=lvInfo().lv,TAB={c:'色膠組',d:'款式技法',h:'手繪',o:'飾品素材'};let items;
- if(tab==='c')items=FAMILIES.filter(f=>f.price).map(f=>({n:f.n,fam:f.id,p:f.price,lv:f.lv,own:owned('c').some(x=>I(x).fam===f.id),pic:`<span class="fam">${COLORS.filter(c=>c.fam===f.id).filter((_,i)=>i%4===0).map(c=>`<i style="background:${c.h}"></i>`).join('')}</span>`,desc:'20 色'}));
- else{const FE=festOf(S);items=ALL.filter(x=>x.kind===tab&&x.p&&(!x.fest||S.own.includes(x.n)||(FE&&FE.items.includes(x.n)))).map(x=>({n:x.n,p:x.p,lv:x.lv,own:S.own.includes(x.n),desc:x.fest?(FE&&FE.items.includes(x.n)?`${FE.ic} 期間限定`:'限定款'):'',pic:`<svg viewBox="0 0 24 32">${nailArt('s'+x.n,4,3,16,24,'#e8899c',tab==='d'?x.n:'單色',tab==='h'?[x.n]:[],tab==='o'?[x.n]:[])}</svg>`}))}
- open(`<h2>🎨 材料商店</h2><div class="sub">現金 ${money(S.cash)}　·　Lv.${L}（服務客人累積經驗升級）</div><div class="tabs">${Object.entries(TAB).map(([k,v])=>`<button data-t="${k}" class="${k===tab?'on':''}">${v}</button>`).join('')}</div>
+ const SALE=S.today&&S.today.sale?.7:1;
+ if(tab==='c')items=FAMILIES.filter(f=>f.price).map(f=>({n:f.n,fam:f.id,p:Math.round(f.price*SALE),lv:f.lv,own:owned('c').some(x=>I(x).fam===f.id),pic:`<span class="fam">${COLORS.filter(c=>c.fam===f.id).filter((_,i)=>i%4===0).map(c=>`<i style="background:${c.h}"></i>`).join('')}</span>`,desc:'20 色'}));
+ else{const FE=festOf(S);items=ALL.filter(x=>x.kind===tab&&x.p&&(!x.fest||S.own.includes(x.n)||(FE&&FE.items.includes(x.n)))).map(x=>({n:x.n,p:Math.round(x.p*SALE),lv:x.lv,own:S.own.includes(x.n),desc:x.fest?(FE&&FE.items.includes(x.n)?`${FE.ic} 期間限定`:'限定款'):'',pic:`<svg viewBox="0 0 24 32">${nailArt('s'+x.n,4,3,16,24,'#e8899c',tab==='d'?x.n:'單色',tab==='h'?[x.n]:[],tab==='o'?[x.n]:[])}</svg>`}))}
+ open(`<h2>🎨 材料商店${SALE<1?' <small style="color:#e0675f">🏷️ 今天 7 折</small>':''}</h2><div class="sub">現金 ${money(S.cash)}　·　Lv.${L}（服務客人累積經驗升級）</div><div class="tabs">${Object.entries(TAB).map(([k,v])=>`<button data-t="${k}" class="${k===tab?'on':''}">${v}</button>`).join('')}</div>
  <div class="shopgrid">${items.map((it,i)=>`<button class="item ${it.own||it.lv>L||S.cash<it.p?'dim':''}" data-i="${i}">${it.pic}<span>${it.n}${it.desc?` <small style="color:var(--mute);display:inline">${it.desc}</small>`:''}<small>${it.own?'✓ 已擁有':it.lv>L?`🔒 Lv.${it.lv}`:money(it.p)}</small></span></button>`).join('')}</div><button class="big ghost" id="cl">關閉</button>`);
  sheet.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>matShop(b.dataset.t));
  sheet.querySelectorAll('.item').forEach(b=>b.onclick=()=>matPreview(items[+b.dataset.i],tab,L));
@@ -1105,7 +1149,7 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');
  if(k==='tut'){Tutorial.restart();toast('📖 教學重新開始，跟著 Momo 前輩的提示走');return}
  if(k==='save')return saveSheet();
  if(S.phase==='setup'){toast('先輸入店名開店喔');return}
- if(k==='trip')return tripSheet();if(k==='fs'){const f=$('fsBtn');if(f)f.click();return}
+ if(k==='trip')return tripSheet();if(k==='book')return bookSheet();if(k==='fs'){const f=$('fsBtn');if(f)f.click();return}
  if(k==='fast'){S.fast=!S.fast;save();b.textContent=S.fast?'⏩ 快速：開':'⏩ 快速：關';toast(S.fast?'快速模式：跳過走路動畫、等待縮短':'恢復正常速度');return}
  if(k==='look')lookShop();if(k==='event')eventView();
  if(k==='artist')artistView();if(k==='eq')equipShop(false);if(k==='mat')matShop('c');if(k==='feed')feedView();if(k==='roster')rosterView();if(k==='report')monthReport(false);if(k==='rank')boardView();
@@ -1122,6 +1166,7 @@ setTimeout(cloudLoad,50);
 if(S.day>1&&!S.tutDone)S.tutOff=true;
 {let f=null;try{f=+localStorage.getItem('nailShop_first')||0;if(!f){f=Date.now();localStorage.setItem('nailShop_first',f)}}catch(e){}
  const since=f?Math.floor((Date.now()-f)/864e5):0;window.track&&track('open',{game_day:S.day||0,days_since_first:since,returning:since>0?1:0,lv:lvInfo().lv});}
+setTimeout(dailyGift,2500);
 Tutorial.init({get S(){return S},save,ready:()=>{const b=document.getElementById('openShop');return !!b&&!b.disabled},cur:()=>S.today&&S.today.cur});
 window._dbg=()=>({S,hm,D,render});
 }
