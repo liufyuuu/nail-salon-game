@@ -165,13 +165,13 @@ function designerHTML(){
  if(!fams.some(f=>f.id===D.fam))D.fam=fams[0].id;
  const icon=(it,id)=>`<svg viewBox="0 0 24 32">${nailArt(id,4,3,16,24,'#e8899c',it.kind==='d'?it.n:'單色',it.kind==='h'?[it.n]:[],it.kind==='o'?[it.n]:[])}</svg>`;
  const RQ=S.phase==='serve'&&S.step==='design'&&S.today&&S.today.cur;
- return `<div class="stage">${RQ?reqbarHTML()+`<div id="quote">${quoteHTML()}</div>`:''}${zoomBtnHTML()}<svg id="hand" viewBox="-42 6 340 236" style="${D.draw&&D.draw.on?'touch-action:none;cursor:crosshair':''}">${handSVG(D.nails,D.sel,D.idp,true)}</svg><div class="selrow"><span id="selInfo">${D.sel.every(Boolean)?'已選：全部 5 指（點一隻可單獨畫）':'已選：'+['大拇指','食指','中指','無名指','小指'].filter((_,i)=>D.sel[i]).join('、')}</span><button data-act="selall">全部選取</button></div></div>
- <div class="drawbar ${D.draw&&D.draw.on?'on':''}"><button id="drawTg" class="${D.draw&&D.draw.on?'on':''}">🖌 自由畫畫 ${D.draw&&D.draw.on?'：開（直接在指甲上畫）':'：關'}</button>${D.draw&&D.draw.on?`<div class="dcols">${DRAW_COLS.map(c=>`<button data-dc="${c}" class="${D.draw.c===c?'on':''}" style="background:${c}"></button>`).join('')}</div><div class="dsz">${[[1.5,'細'],[3,'中'],[6,'粗']].map(([w,n])=>`<button data-dw="${w}" class="${D.draw.w===w?'on':''}">${n}</button>`).join('')}<button data-dact="undo">↶ 復原</button><button data-dact="clear">🗑 清除選取的指甲</button></div>`:''}</div>
- <h3>色膠 <small>· ${owned('c').length} 色</small></h3><div class="tabs">${fams.map(f=>`<button data-fam="${f.id}" class="${f.id===D.fam?'on':''}">${f.n}</button>`).join('')}</div>
- <div class="colors">${owned('c').filter(n=>I(n).fam===D.fam).map(n=>`<button class="sw" data-c="${n}"><i style="background:${I(n).h}"></i>${n}</button>`).join('')}</div>
- <h3>款式 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('d').map((n,i)=>`<button class="dz ${n!=='單色'&&D.sel.some((s,k)=>s&&DS(D.nails[k]).includes(n))?'on':''}" data-d="${n}">${icon(I(n),'pd'+i)}${n}</button>`).join('')}</div>
- <h3>手繪・特效 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('h').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].h.includes(n))?'on':''}" data-h="${n}">${icon(I(n),'ph'+i)}${n}</button>`).join('')}</div>
- <h3>飾品 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('o').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].o.includes(n))?'on':''}" data-o="${n}">${icon(I(n),'po'+i)}${n}</button>`).join('')}</div>`+adjustHTML();
+ const STG=`<div class="stage">${RQ?reqbarHTML()+`<div id="quote">${quoteHTML()}</div>`:''}${zoomBtnHTML()}<svg id="hand" viewBox="-42 6 340 236" style="${D.draw&&D.draw.on?'touch-action:none;cursor:crosshair':''}">${handSVG(D.nails,D.sel,D.idp,true)}</svg><div class="selrow"><span id="selInfo">${D.sel.every(Boolean)?'已選：全部 5 指（點一隻可單獨畫）':'已選：'+['大拇指','食指','中指','無名指','小指'].filter((_,i)=>D.sel[i]).join('、')}</span><button data-act="selall">全部選取</button></div></div>`;
+ const adj=adjustHTML();if(!D.tab||(D.tab==='adj'&&!adj))D.tab='c';
+ const SEC={c:`<h3>色膠 <small>· ${owned('c').length} 色</small></h3><div class="tabs">${fams.map(f=>`<button data-fam="${f.id}" class="${f.id===D.fam?'on':''}">${f.n}</button>`).join('')}</div>
+ <div class="colors">${owned('c').filter(n=>I(n).fam===D.fam).map(n=>`<button class="sw" data-c="${n}"><i style="background:${I(n).h}"></i>${n}</button>`).join('')}</div>`,d:`<h3>款式 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('d').map((n,i)=>`<button class="dz ${n!=='單色'&&D.sel.some((s,k)=>s&&DS(D.nails[k]).includes(n))?'on':''}" data-d="${n}">${icon(I(n),'pd'+i)}${n}</button>`).join('')}</div>`,h:`<h3>手繪・特效 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('h').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].h.includes(n))?'on':''}" data-h="${n}">${icon(I(n),'ph'+i)}${n}</button>`).join('')}</div>`,o:`<h3>飾品 <small>· 可疊加，再點一次取消</small></h3><div class="designs">${owned('o').map((n,i)=>`<button class="dz ${D.sel.some((s,k)=>s&&D.nails[k].o.includes(n))?'on':''}" data-o="${n}">${icon(I(n),'po'+i)}${n}</button>`).join('')}</div>`,draw:`<div class="drawbar ${D.draw&&D.draw.on?'on':''}"><button id="drawTg" class="${D.draw&&D.draw.on?'on':''}">🖌 自由畫畫 ${D.draw&&D.draw.on?'：開（直接在指甲上畫）':'：關'}</button>${D.draw&&D.draw.on?`<div class="dcols">${DRAW_COLS.map(c=>`<button data-dc="${c}" class="${D.draw.c===c?'on':''}" style="background:${c}"></button>`).join('')}</div><div class="dsz">${[[1.5,'細'],[3,'中'],[6,'粗']].map(([w,n])=>`<button data-dw="${w}" class="${D.draw.w===w?'on':''}">${n}</button>`).join('')}<button data-dact="undo">↶ 復原</button><button data-dact="clear">🗑 清除選取的指甲</button></div>`:''}</div>`,adj:adj};
+ const TB=[['c','🎨 色膠'],['d','💅 款式'],['h','✨ 手繪'],['o','💎 飾品'],['draw','🖌 畫畫']].concat(adj?[['adj','🎛 調整']]:[]);
+ const TBH=cls=>`<div class="dtabs ${cls}">${TB.map(([k,n])=>`<button data-dt="${k}" class="${D.tab===k?'on':''}">${n}</button>`).join('')}</div>`;
+ return STG.replace(/<\/div>$/,TBH('tin')+'</div>')+TBH('tout')+`<div class="dsec">${SEC[D.tab]}</div>`;
 }
 function adjustHTML(){const sn=D.nails.filter((_,i)=>D.sel[i]),H=[...new Set(sn.flatMap(n=>n.h))],O=[...new Set(sn.flatMap(n=>n.o))];if(!H.length&&!O.length)return '';
  const cur=(k,nm)=>{const v=sn.map(n=>(n[k]||{})[nm]).filter(Boolean);return v.length?v[0]:null};
@@ -199,6 +199,7 @@ document.addEventListener('click',e=>{const t=e.target;if(!$('designer')||!$('de
  const hc=t.closest('[data-hcn]');if(hc){D.nails.forEach((n,i)=>{if(!D.sel[i]||!n.h.includes(hc.dataset.hcn))return;n.hc=Object.assign({},n.hc);if(hc.dataset.hcc)n.hc[hc.dataset.hcn]=hc.dataset.hcc;else delete n.hc[hc.dataset.hcn]});return refreshDesigner()}
  const op=t.closest('[data-opn]');if(op){const q=op.dataset.opp.split(',').map(Number);D.nails.forEach((n,i)=>{if(!D.sel[i]||!n.o.includes(op.dataset.opn))return;n.op=Object.assign({},n.op,{[op.dataset.opn]:q})});D.place=null;return refreshDesigner()}
  const ol=t.closest('[data-opl]');if(ol){D.place=D.place===ol.dataset.opl?null:ol.dataset.opl;if(D.place){D.draw.on=false;toast('👆 在放大的指甲上點一下，「'+D.place+'」就會移到那裡');const h=$('hand');if(h)h.scrollIntoView({block:'nearest'})}return refreshDesigner()}
+ const dt=t.closest('[data-dt]');if(dt){D.tab=dt.dataset.dt;if(D.tab!=='draw'&&D.draw)D.draw.on=false;if(D.tab==='draw'&&D.draw&&!D.draw.on){D.draw.on=true;D.place=null}return refreshDesigner()}
  if(t.closest('#drawTg')){D.draw.on=!D.draw.on;if(D.draw.on)toast('在放大的指甲上直接用手指／滑鼠畫，畫的時候不會切換指甲');return refreshDesigner()}
  const dc=t.closest('[data-dc]');if(dc){D.draw.c=dc.dataset.dc;return refreshDesigner()}
  const dw=t.closest('[data-dw]');if(dw){D.draw.w=+dw.dataset.dw;return refreshDesigner()}
@@ -451,7 +452,7 @@ function render(){
  if(window.Tutorial)Tutorial.refresh();
  renderHdr();if(TT&&TT._tl){const t=TT._tl;TT._tl=null;timelapse(t)}
  {const key=S.phase+'|'+S.step+'|'+(TT&&TT.qi);if(key!==window._lastView){window._lastView=key;window._zoomed=0;const R=document.querySelector('.right');if(R)R.scrollTop=0}}
- const cv=S.today&&S.today.cur;$('scene').innerHTML=sceneSVG(S,S.phase==='serve'&&cv?getC(cv.cid):null);$('dock').innerHTML=dockHTML();renderChatDock();
+ const cv=S.today&&S.today.cur;$('scene').innerHTML=S.phase==='trip'&&S.trip?tripSceneSVG(S):sceneSVG(S,S.phase==='serve'&&cv?getC(cv.cid):null);$('dock').innerHTML=dockHTML();renderChatDock();
  const ph=S.phase;
  if(ph==='setup')return renderSetup();
  if(ph==='limited')return renderLimited();
@@ -644,6 +645,8 @@ function tripSheet(){const TV=S.travel,L=lvInfo().lv,canGo=['morning','night'].i
  open(`<h2>✈️ 旅行願望清單</h2><div class="sub">現金 ${money(S.cash)}　·　旅行時店休、房租照付，但會帶回新顏色、紀念品和設計靈感</div>
  ${TV.insp&&S.day<=TV.insp.until?`<div class="evbox"><b>✨ ${TV.insp.from}的靈感還在</b><small>不挑款、許願款設計分 +${TV.insp.v}，到第 ${TV.insp.until} 天</small></div>`:''}
  ${canGo?'':'<p class="small warn">營業中不能出發，開店前或打烊後再來安排。</p>'}${rows}
+ ${(TV.decor||[]).length||TV.gifts?`<div class="evbox"><b>🏠 店裡的旅行擺飾：${(TV.decor||[]).join(' ')||'還沒有'}</b><small>每個擺飾讓客人滿意度 +1（最多 +3）${TV.gifts?`　·　還有 ${TV.gifts} 份伴手禮可以送客人`:''}</small></div>`:'<p class="small">💡 收齊一個地方的 3 個紀念品，或在收集小遊戲拿到 9 個以上，就能帶回特殊擺飾放在店裡。</p>'}
+ ${(TV.photos||[]).length?`<h3>📷 旅行相簿（${TV.photos.length}）</h3><div class="album">${TV.photos.slice(-9).reverse().map(photoCardSVG).join('')}</div>`:''}
  ${TV.souv.length?`<h3>🧳 收藏冊（${TV.souv.length}）</h3><div class="souv">${TV.souv.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}<button class="big ghost" id="cl">關閉</button>`);
  $('cl').onclick=close;
  sheet.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{TV.wish=TV.wish===b.dataset.wish?null:b.dataset.wish;save();render();tripSheet();if(TV.wish)toast('⭐ 加到願望了，進度會顯示在今日任務裡')});
@@ -658,22 +661,51 @@ function tripConfirm(id){const t=TRIPS.find(x=>x.id===id),rent=Math.round(RENT/P
 function tripDay(){const t=TRIPS.find(x=>x.id===S.trip.id),rent=Math.round(RENT/PER_MONTH);S.cash-=rent;S.m.cost.rent+=rent;
  S.today={tasks:{},events:[],qi:0,queue:[],earn:0,costs:rent,results:[],dayM:genMissions(),closed:1,trip:1};
  S.trip.day++;S.trip.left--;S.trip.done=0;const pool=t.acts.map((a,i)=>i).sort(()=>Math.random()-.5);S.trip.opts=pool.slice(0,3);S.phase='trip';save();render()}
-function renderTrip(){const R=S.trip,t=TRIPS.find(x=>x.id===R.id);
- const head=`<div class="card tripcard"><div class="tripbg">${t.ic}</div><h2>${t.ic} ${t.n}旅行・第 ${R.day}/${t.days} 天</h2><p class="small">店休中・房租照付 ${money(Math.round(RENT/PER_MONTH))}</p>`;
- const log=R.log.length?`<div class="bill">${R.log.map(l=>`<div><span>${esc(l)}</span></div>`).join('')}</div>`:'';
- const stat=`<p class="small">目前靈感 ✨${R.insp}　·　紀念品 🧳${R.got.length}</p>`;
- if(!R.done){$('main').innerHTML=head+`<p>今天想做什麼？</p><div class="tacts">${R.opts.map(i=>{const a=t.acts[i];return `<button class="tact" data-ta="${i}"><b>${a[0]}</b><small>${a[1]}${a[5]?'':''}</small></button>`}).join('')}</div>${stat}${log}</div>`;
-  document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{const a=t.acts[+b.dataset.ta];let msg=a[0].slice(0,2)+' '+a[1];
-   if(a[5]){if(S.cash<a[5])return toast('現金不夠，換個行程吧');S.cash-=a[5];S.m.cost.travel=(S.m.cost.travel||0)+a[5];S.today.costs+=a[5]}
-   R.insp+=a[2];const left=t.souv.filter(s=>!S.travel.souv.includes(s)&&!R.got.includes(s));
-   if(left.length&&(a[3]||Math.random()<.3)){const s=rand(left);R.got.push(s);msg+=`，帶回「${s}」🧳`}else if(a[3]){R.insp+=1;msg+='，紀念品都收集齊了，換成靈感 +1'}
-   if(a[4]){S.nextPostBoost=1;S.followers=(S.followers||0)+15;msg+='，粉絲 +15'}
-   R.log.push(`第 ${R.day} 天：${msg}`);R.done=1;save();renderTrip()});return}
- $('main').innerHTML=head+`<p>✅ 今天的行程結束了</p>${stat}${log}<button class="big" id="tripNext">${R.left?'睡覺，明天繼續玩 😴':'回家，明天開店 🏠'}</button></div>`;
- $('tripNext').onclick=()=>{if(!R.left)tripEnd();if(gameMD(S).d===30)return monthReport(true);S.day++;startDay()}}
+function renderTrip(){const R=S.trip,t=TRIPS.find(x=>x.id===R.id),X=TRIP_X[t.id];const sc=$('scene');if(sc)sc.innerHTML=tripSceneSVG(S);
+ const KIND=a=>a[4]?['📸','拍照小遊戲']:a[3]?['🛍','收集小遊戲']:['🎨','配色小遊戲'];
+ const head=`<div class="card tripcard"><div class="tripbg">${t.ic}</div><h2>${t.ic} ${t.n}旅行・第 ${R.day}/${t.days} 天</h2><p class="small">店休中・房租照付 ${money(Math.round(RENT/PER_MONTH))}　·　靈感 ✨${R.insp}　·　紀念品 🧳${R.got.length}${S.travel.gifts?`　·　伴手禮 🎁${S.travel.gifts}`:''}</p>`;
+ const log=R.log.length?`<div class="bill">${R.log.slice(-4).map(l=>`<div><span>${esc(l)}</span></div>`).join('')}</div>`:'';
+ const photoBtn=R.photoDay===R.day?'':`<button class="big ghost" id="tPhoto">📸 拍一張紀念照（每天一次）</button>`;
+ const giftBtn=!R.left&&R.done&&!R.giftDone?`<div class="evbox"><b>🎁 帶伴手禮回去分享給客人？</b><small>${X.gift[0]}，每份 ${money(X.gift[1])}。之後客人來時可以送，滿意度、好評都會加分</small><div class="row tgift">${[3,6,10].map(n=>`<button data-gift="${n}" ${S.cash<n*X.gift[1]?'disabled':''}>${n} 份 · ${money(n*X.gift[1])}</button>`).join('')}<button data-gift="0">不用了</button></div></div>`:'';
+ if(!R.done){$('main').innerHTML=head+`<p>今天想去哪裡？</p><div class="tacts">${R.opts.map(i=>{const a=t.acts[i],[ic,kn]=KIND(a);return `<button class="tact" data-ta="${i}"><b>${a[0]}</b><small>${a[1]}${a[5]?`（多花 ${money(a[5])}）`:''}</small><em>${ic} ${kn}</em></button>`}).join('')}</div>${photoBtn}${log}</div>`;}
+ else $('main').innerHTML=head+`<p>✅ 今天的行程結束了</p>${photoBtn}${giftBtn}${log}<button class="big" id="tripNext" ${giftBtn?'disabled':''}>${R.left?'回飯店睡覺，明天繼續玩 😴':'回家，明天開店 🏠'}</button></div>`;
+ document.querySelectorAll('[data-ta]').forEach(b=>b.onclick=()=>{const a=t.acts[+b.dataset.ta];
+  if(a[5]){if(S.cash<a[5])return toast('現金不夠，換個行程吧');S.cash-=a[5];S.m.cost.travel=(S.m.cost.travel||0)+a[5];S.today.costs+=a[5]}
+  const fin=(kind,sc)=>{let msg=a[0].slice(0,2)+' '+a[1];let g=a[2];
+   if(kind==='color'){g=Math.max(1,Math.round(a[2]*(.5+sc/100)));msg+=`，配色對了 ${sc/25} 題`}
+   R.insp+=g;msg+=`，靈感 +${g}`;
+   const left=t.souv.filter(s=>!S.travel.souv.includes(s)&&!R.got.includes(s));
+   const getS=kind==='catch'?(sc>=4||(a[3]&&sc>=2)):(Math.random()<.25);
+   if(getS&&left.length){const s=rand(left);R.got.push(s);msg+=`，帶回「${s}」🧳`}else if(kind==='catch'&&sc>=4){R.insp+=1;msg+='，靈感再 +1'}
+   if(kind==='catch'&&sc>=9&&!(S.travel.decor||[]).includes(X.deco[0])){R.deco=1;msg+=`，還找到超稀有的「${X.deco[1]}」${X.deco[0]}！`}
+   if(kind==='photo')msg+=savePhoto(t,sc);
+   R.log.push(`第 ${R.day} 天：${msg}`);R.done=1;save();renderTrip()};
+  if(a[4])mgPhoto(t,sc=>fin('photo',sc));else if(a[3])mgCatch(t,sc=>fin('catch',sc));else mgColor(t,sc=>fin('color',sc))});
+ const tp=$('tPhoto');if(tp)tp.onclick=()=>mgPhoto(t,sc=>{R.photoDay=R.day;R.log.push(`第 ${R.day} 天：📸 紀念照`+savePhoto(t,sc));save();renderTrip()});
+ document.querySelectorAll('[data-gift]').forEach(b=>b.onclick=()=>{const n=+b.dataset.gift,c=n*X.gift[1];if(n){if(S.cash<c)return;S.cash-=c;S.m.cost.travel=(S.m.cost.travel||0)+c;S.today.costs+=c;S.travel.gifts=(S.travel.gifts||0)+n;S.travel.giftName=t.n+X.gift[0];R.log.push(`🎁 買了 ${n} 份${X.gift[0]}`)}R.giftDone=1;save();renderTrip()});
+ const tn=$('tripNext');if(tn)tn.onclick=()=>{if(!R.left)tripEnd();if(gameMD(S).d===30)return monthReport(true);S.day++;startDay()}}
+function savePhoto(t,sc){const X=TRIP_X[t.id],P=S.travel.photos||(S.travel.photos=[]);P.push({place:t.id,mark:rand(X.marks),score:sc,day:S.trip.day});if(P.length>30)P.shift();
+ const f=5+Math.round(sc/5);S.followers=(S.followers||0)+f;if(sc>=80)S.nextPostBoost=1;return `，拍到 ${sc} 分的照片，發限動粉絲 +${f}${sc>=80?'（明天客人會變多）':''}`}
+// ---- 旅行小遊戲 ----
+function mgPhoto(t,cb){const X=TRIP_X[t.id],mk=rand(X.marks),tx=20+Math.random()*60;
+ open(`<h2>📸 拍照小遊戲</h2><div class="sub">框框移到 ${mk} 正中間時，按快門！</div><div class="mgbox" style="background:linear-gradient(${X.bg[0]},${X.bg[1]} 60%,${X.bg[2]} 60%)"><div class="mgmark" style="left:${tx}%">${mk}</div><div class="mgframe" id="mgf"></div></div><button class="big" id="mgShot">📸 按快門</button>`);
+ let x=0,dir=1,on=true,last=performance.now();const sp=55+Math.random()*25,f=$('mgf');
+ const step=now=>{if(!on)return;x+=dir*sp*(now-last)/1000;last=now;if(x>100){x=100;dir=-1}if(x<0){x=0;dir=1}f.style.left=x+'%';requestAnimationFrame(step)};requestAnimationFrame(step);
+ $('mgShot').onclick=()=>{if(!on)return;on=false;const sc=clamp(Math.round(100-Math.abs(x-tx)*3),10,100);f.classList.add('flash');
+  $('mgShot').textContent=sc>=90?`✨ 完美！${sc} 分`:sc>=70?`👍 不錯！${sc} 分`:`😅 有點歪…${sc} 分`;setTimeout(()=>{close();cb(sc)},1100)}}
+function mgCatch(t,cb){const X=TRIP_X[t.id],good=[...X.marks,'🎁','🛍️','✨',X.deco[0]],bad=['💸','🌧️'];let n=0,left=8,on=true;
+ open(`<h2>🛍 收集小遊戲</h2><div class="sub">8 秒內點越多好東西越好（別點到 💸 🌧️）</div><div class="mgtop"><b id="mgN">🧺 0</b><b id="mgT">⏱ 8</b></div><div class="mgbox" id="mgB" style="background:linear-gradient(${X.bg[1]},${X.bg[2]})"></div>`);
+ const B=$('mgB');const spawn=()=>{if(!on)return;const isBad=Math.random()<.22,e=document.createElement('span');e.className='mgitem';e.textContent=isBad?rand(bad):rand(good);e.style.left=(8+Math.random()*78)+'%';e.style.top=(8+Math.random()*70)+'%';
+  e.onpointerdown=ev=>{ev.preventDefault();if(!on)return;n=Math.max(0,n+(isBad?-1:1));e.classList.add('got');$('mgN').textContent='🧺 '+n;setTimeout(()=>e.remove(),200)};B.appendChild(e);setTimeout(()=>e.remove(),1300);setTimeout(spawn,380+Math.random()*260)};spawn();
+ const tm=setInterval(()=>{left--;const T2=$('mgT');if(T2)T2.textContent='⏱ '+left;if(left<=0){clearInterval(tm);on=false;B.innerHTML=`<div class="mgend">收集了 ${n} 個！</div>`;setTimeout(()=>{close();cb(n)},1100)}},1000)}
+function mgColor(t,cb){const cs=COLORS.filter(c=>c.fam===t.fam);let r=0,ok=0;
+ const round=()=>{if(r>=4){close();return cb(ok*25)}r++;const tg=rand(cs),opts=[tg,...cs.filter(c=>c!==tg).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);
+  open(`<h2>🎨 配色小遊戲 ${r}/4</h2><div class="sub">把眼前看到的顏色記下來：哪一個是「${esc(tg.n)}」？</div><div class="mgtarget" style="background:${tg.h}"></div><div class="mgopts">${opts.map(c=>`<button data-mc="${esc(c.n)}" style="background:${c.h}"></button>`).join('')}</div><p class="small">答對 ${ok} 題</p>`);
+  sheet.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{const good=b.dataset.mc===tg.n;if(good)ok++;b.classList.add(good?'right':'wrong');setTimeout(round,450)})};round()}
 function tripEnd(){const R=S.trip,t=TRIPS.find(x=>x.id===R.id),TV=S.travel,first=!TV.been[t.id];
  TV.been[t.id]=(TV.been[t.id]||0)+1;R.got.forEach(s=>{if(!TV.souv.includes(s))TV.souv.push(s)});S.st.trips=(S.st.trips||0)+1;
  if(first)COLORS.filter(c=>c.fam===t.fam).forEach(c=>{if(!S.own.includes(c.n))S.own.push(c.n)});
+ {const X=TRIP_X[t.id],D=TV.decor||(TV.decor=[]);if(!D.includes(X.deco[0])&&(R.deco||t.souv.every(s=>TV.souv.includes(s)))){D.push(X.deco[0]);S.rep=clamp(S.rep+2,0,100);setTimeout(()=>toast(`${X.deco[0]} 「${X.deco[1]}」擺進店裡了！客人會覺得店很有故事，聲望 +2`),3200)}}
  const v=clamp(2+Math.round(R.insp/2),2,10);TV.insp={v,until:S.day+7,from:t.n};S.rep=clamp(S.rep+R.got.length*.5,0,100);
  S.trip=null;save();setTimeout(()=>toast(`🏠 回來了！${first?`解鎖「${tripFam(t.fam).n}」20 色，`:''}接下來 7 天設計靈感 +${v}`),600);setTimeout(checkAch,2500)}
 function nailPos(i){const b=nailBox(i);return{x:270-(b.nx+b.nw/2),y:248-(b.ny+b.nh/2),tip:248-b.ny,base:248-(b.ny+b.nh),w:b.nw}}
@@ -740,12 +772,15 @@ function renderServe(){
    $('main').querySelectorAll('[data-late]').forEach(b=>b.onclick=()=>{const a=b.dataset.late;v.ev.lateDone=a;c.known.trait=1;
     if(a==='cancel'){c.booked=S.day+rint(3,7);S.rep-=1;toast('她有點不開心，但改約了');S.today.qi++;nextCustomer();return}
     if(a==='do')S.today.delay=1;if(HP('沒耐性')||HP('暴躁')){v.mod=(v.mod||0)-4;toast('你忍不住唸了她一句…')}renderServe()});return}
+  {const DN=((S.travel&&S.travel.decor)||[]).length;if(DN&&!v.decoMod){v.decoMod=1;v.mod=(v.mod||0)+Math.min(3,DN)}}
+  const giftB=S.travel&&S.travel.gifts>0?`<button data-gift2="1" class="${v.flags.gift?'on':''}">${v.flags.gift?'✓ 送了伴手禮':`🎁 送她${esc(S.travel.giftName||'伴手禮')}（剩 ${S.travel.gifts} 份）`}</button>`:'';
   h+=`<div class="card"><p class="say">${esc(c.name)}：「${esc(v.greet)}${v.needToilet?' 剛剛一路趕過來…':''}」</p>
-  <div class="acts">${[['wash','🧼 請她洗手，問要不要用廁所']].map(([k,n])=>`<button data-g="${k}" class="${v.flags[k]?'on':''}">${v.flags[k]?'✓ ':''}${n}</button>`).join('')}${S.today.qi>0?`<button id="cleanT" class="${S.today.cleanQ===S.today.qi?'on':''}">${S.today.cleanQ===S.today.qi?'✓ 桌面已清好':v.flags.wash?'🧽 趁她洗手，清桌面＋消毒工具':'🧽 清桌面＋消毒工具（6 分）'}</button>`:''}</div>
+  <div class="acts">${[['wash','🧼 請她洗手，問要不要用廁所']].map(([k,n])=>`<button data-g="${k}" class="${v.flags[k]?'on':''}">${v.flags[k]?'✓ ':''}${n}</button>`).join('')}${giftB}${S.today.qi>0?`<button id="cleanT" class="${S.today.cleanQ===S.today.qi?'on':''}">${S.today.cleanQ===S.today.qi?'✓ 桌面已清好':v.flags.wash?'🧽 趁她洗手，清桌面＋消毒工具':'🧽 清桌面＋消毒工具（6 分）'}</button>`:''}</div>
   <button class="big" id="next">請她入座 →</button></div>`;
   $('main').innerHTML=h;$('main').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{if(S.anim)return;const k=b.dataset.g;if(v.flags[k])return;v.flags[k]=1;save();
    const done=()=>{renderServe();const c2=getC(v.cid);$('scene').innerHTML=sceneSVG(S,c2)};
    if(k==='wash'){v.flags.toilet=1;save();renderServe();toast(v.needToilet?'「好啊謝謝，我順便上個廁所～」':'「洗手就好，不用上廁所，謝謝～」');playAnim(v.needToilet?'toilet':'wash',v.needToilet?3600:3300,done)}});
+  {const gb=$('main').querySelector('[data-gift2]');if(gb)gb.onclick=()=>{if(v.flags.gift||!(S.travel.gifts>0))return;v.flags.gift=1;S.travel.gifts--;v.mod=(v.mod||0)+5;S.rep=clamp(S.rep+.3,0,100);S.st.gifts=(S.st.gifts||0)+1;save();toast(rand([`「哇！是去旅行帶回來的嗎？謝謝～」`,`「好貼心喔！我下次也要去」`,`「欸你也太好了吧🥹」`]));renderServe()}}
   const ct=$('cleanT');if(ct)ct.onclick=()=>{const T=S.today;if(T.cleanQ===T.qi||S.anim)return;T.cleanQ=T.qi;if(!v.flags.wash)T.clock+=6;toast(v.flags.wash?'🧽 趁客人洗手，順手清好桌面了':'🧽 桌面清好了，請客人稍等一下');save();renderHdr();renderServe()};
   $('next').onclick=()=>{if(S.anim)return;const T=S.today;if(T.qi>0&&T.cleanQ!==T.qi&&!v.dirty){v.dirty=1;v.mod=(v.mod||0)-4;toast('😬 桌上還有上一位客人的粉塵…客人看到了')}playAnim('seat',1500,()=>{S.step='check';S.chatOpen=!matchMedia('(max-width:559px),(max-aspect-ratio:5/4)').matches;save();render()})};return}
  if(st==='check'){

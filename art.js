@@ -361,6 +361,7 @@ s+=`<rect x="106" y="62" width="24" height="88" rx="2" fill="#f4e9e3" stroke="#e
   (dl===2?`<ellipse cx="178" cy="90" rx="14" ry="5" fill="#fffbe6" stroke="#d6c9b0"/>`+[-8,-3,2,7].map(d=>`<circle cx="${178+d}" cy="91" r="1.2" fill="#fff6c9"/>`).join(''):`<path d="M${dl?158:156},92 q8,-6 ${dl?18:14},2 l-3,5 h-${dl?13:10}z" fill="${dl?'#fffdf0':'#fff3d6'}" stroke="#d6c9b0"/>`)+`<path d="M${dl===2?166:158},${dl===2?94:99} L${dl===2?160:152},128 H${dl===2?196:180} L${dl===2?190:174},${dl===2?94:99}Z" fill="#fff8dc" opacity="${.25+dl*.12}"/>`;
  // tech (you) — behind desk left
  s+=`<rect x="134" y="160" width="22" height="5" rx="2" fill="#bfb3b8"/><rect x="143" y="164" width="4" height="16" fill="#a89aa0"/>`;
+ {const TD=(S.travel&&S.travel.decor)||[];if(TD.length){s+=`<rect x="150" y="78" width="${Math.min(TD.length,4)*15+8}" height="2.5" rx="1" fill="#b89478"/>`+TD.slice(0,4).map((e,i)=>`<text x="${158+i*15}" y="77" font-size="12" text-anchor="middle">${e}</text>`).join('')}}
  const AR=S.artist||{};if(AN!=='awalk')s+=chibi(146,168,{k:.9,skin:AR.skin||'#f1cdb6',hair:AR.hair||'#3a2620',shirt:AR.uni||'#c58aa0',hs:AR.hs||'bun',acc:AR.acc,accC:AR.accC,male:AR.sex==='m',seated:1,face:1,apron:1,hands:1});
  // customer chair
  s+=`</g>`;
@@ -435,3 +436,18 @@ s+=`<rect x="106" y="62" width="24" height="88" rx="2" fill="#f4e9e3" stroke="#e
  if(has('vase'))s+=`<g transform="translate(156 122)"><path d="M-3,10 q-2,-6 0,-10 h6 q2,4 0,10z" fill="#bfe3f2" stroke="#9cc6d6"/>`+[[-4,-6,'#f19bb0'],[0,-9,'#f2d16b'],[4,-6,'#c9a0dc']].map(([x,y,c])=>`<path d="M0,0 L${x},${y}" stroke="#8db48a"/><circle cx="${x}" cy="${y}" r="2.4" fill="${c}"/>`).join('')+`</g>`;
  return s+spots.join('')+'</svg>';
 }
+
+// ===== 旅行場景 =====
+function tripSceneSVG(S){const R=S.trip;if(!R)return '';const t=TRIPS.find(x=>x.id===R.id),X=TRIP_X[t.id],AR=S.artist||{};
+ const [s1,s2,g]=X.bg,m=X.marks;
+ let s=`<svg viewBox="0 0 360 200" class="scene"><defs><linearGradient id="tsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s1}"/><stop offset="1" stop-color="${s2}"/></linearGradient></defs>
+ <rect width="360" height="200" fill="url(#tsk)"/><circle cx="300" cy="38" r="18" fill="#fff6c8" opacity=".9"/>
+ <g opacity=".85"><ellipse cx="70" cy="44" rx="26" ry="8" fill="#fff"/><ellipse cx="200" cy="30" rx="20" ry="6" fill="#fff"/></g>`;
+ if(X.sea)s+=`<rect y="120" width="360" height="30" fill="#4fb3d9"/><path d="M0,124 Q20,118 40,124 T80,124 T120,124 T160,124 T200,124 T240,124 T280,124 T320,124 T360,124" stroke="#fff" stroke-width="2" fill="none" opacity=".7"><animateTransform attributeName="transform" type="translate" values="0 0;-20 0;0 0" dur="4s" repeatCount="indefinite"/></path>`;
+ s+=`<rect y="${X.sea?148:138}" width="360" height="${X.sea?52:62}" fill="${g}"/>`;
+ s+=`<text x="50" y="128" font-size="46" text-anchor="middle">${m[0]}</text><text x="300" y="138" font-size="38" text-anchor="middle">${m[1]}</text><text x="250" y="182" font-size="22" text-anchor="middle">${m[2]}</text><text x="95" y="186" font-size="18" text-anchor="middle">${m[3]}</text>`;
+ s+=`<text x="180" y="22" font-size="13" text-anchor="middle" font-weight="800" fill="#5a3a44">${t.ic} ${t.n}・第 ${R.day} 天</text>`;
+ s+=`<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2;0 0" dur="1.6s" repeatCount="indefinite"/>${chibi(175,182,{k:1,skin:AR.skin||'#f1cdb6',hair:AR.hair||'#3a2620',shirt:'#fff',hs:AR.hs||'bun',acc:AR.acc,accC:AR.accC,male:AR.sex==='m',face:1,mood:'happy'})}</g>`;
+ s+=`<text x="198" y="150" font-size="16">🧳</text></svg>`;return s}
+function photoCardSVG(p){const t=TRIPS.find(x=>x.id===p.place)||TRIPS[0],X=TRIP_X[t.id];
+ return `<svg viewBox="0 0 120 90" class="pcard"><rect width="120" height="90" rx="4" fill="#fff"/><rect x="5" y="5" width="110" height="64" fill="${X.bg[0]}"/><rect x="5" y="50" width="110" height="19" fill="${X.bg[2]}"/><text x="${30+(100-p.score)*.4}" y="58" font-size="30" text-anchor="middle">${p.mark||X.marks[0]}</text><text x="88" y="64" font-size="16">🙋</text><text x="60" y="82" font-size="8.5" text-anchor="middle" fill="#6a5058">${t.n}・第 ${p.day} 天・${p.score} 分</text></svg>`}
