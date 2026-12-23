@@ -728,7 +728,7 @@ function chatDockHTML(){
 }
 function renderChatDock(){const el=$('chatDock');if(!el)return;el.innerHTML=chatDockHTML();bindChat()}
 document.addEventListener('click',e=>{if(e.target.closest('#chatT')){S.chatOpen=!S.chatOpen;renderChatDock();return}
- if(S.chatOpen&&!e.target.closest('#chatDock')&&window.matchMedia('(max-width:759px),(max-aspect-ratio:5/4)').matches){S.chatOpen=false;renderChatDock()}},true);
+ if(S.chatOpen&&!e.target.closest('#chatDock')&&window.matchMedia('(max-width:559px),(max-aspect-ratio:5/4)').matches){S.chatOpen=false;renderChatDock()}},true);
 function bindChat(){document.querySelectorAll('#chatDock [data-q]').forEach(b=>b.onclick=()=>{const v=S.today.cur,c=getC(v.cid);v.asked.push(b.dataset.q);if(b.dataset.q==='music'){const st=STATIONS.find(x=>x.id===MUSIC_MAP[v.ans.music]);if(st)setTimeout(()=>toast(`💡 她喜歡這類音樂！點上方「🎵」換成「${st.ic} ${st.n}」`),1800)}if(S.today.clock){S.today.clock+=2;const h=document.querySelector('.clk');if(h)h.textContent='🕐 '+hm(S.today.clock)}if(['job','shape','budget'].includes(b.dataset.q)){c.known[b.dataset.q]=1;if(b.dataset.q==='job')bump('job')}
  renderChatDock();const q=$('quote');if(q)q.innerHTML=quoteHTML()})}
 function renderServe(){
@@ -747,7 +747,7 @@ function renderServe(){
    const done=()=>{renderServe();const c2=getC(v.cid);$('scene').innerHTML=sceneSVG(S,c2)};
    if(k==='wash'){v.flags.toilet=1;save();renderServe();toast(v.needToilet?'「好啊謝謝，我順便上個廁所～」':'「洗手就好，不用上廁所，謝謝～」');playAnim(v.needToilet?'toilet':'wash',v.needToilet?3600:3300,done)}});
   const ct=$('cleanT');if(ct)ct.onclick=()=>{const T=S.today;if(T.cleanQ===T.qi||S.anim)return;T.cleanQ=T.qi;if(!v.flags.wash)T.clock+=6;toast(v.flags.wash?'🧽 趁客人洗手，順手清好桌面了':'🧽 桌面清好了，請客人稍等一下');save();renderHdr();renderServe()};
-  $('next').onclick=()=>{if(S.anim)return;const T=S.today;if(T.qi>0&&T.cleanQ!==T.qi&&!v.dirty){v.dirty=1;v.mod=(v.mod||0)-4;toast('😬 桌上還有上一位客人的粉塵…客人看到了')}playAnim('seat',1500,()=>{S.step='check';S.chatOpen=!matchMedia('(max-width:759px),(max-aspect-ratio:5/4)').matches;save();render()})};return}
+  $('next').onclick=()=>{if(S.anim)return;const T=S.today;if(T.qi>0&&T.cleanQ!==T.qi&&!v.dirty){v.dirty=1;v.mod=(v.mod||0)-4;toast('😬 桌上還有上一位客人的粉塵…客人看到了')}playAnim('seat',1500,()=>{S.step='check';S.chatOpen=!matchMedia('(max-width:559px),(max-aspect-ratio:5/4)').matches;save();render()})};return}
  if(st==='check'){
   const N=Array.from({length:5},()=>({c:null,d:null,h:[],o:[],old:v.cond.old,cut:v.cond.cut,thin:v.cond.thin,sh:'圓形'}));
   const PREP=[['remove','卸甲','有舊甲才需要（+NT$300）'],['cuticle','推甘皮、去角質','甘皮多的時候'],['shape','修甲型','每次都要'],['buff','甲面打磨','上膠前都要'],['build','甲面補強','甲面薄的時候（+NT$200）']];

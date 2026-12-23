@@ -22,7 +22,7 @@ input{font:inherit;font-size:16px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:560px;margin:0 auto;padding:10px 12px 30px}
 .stagewrap{position:relative}
-@media (min-width:760px) and (min-aspect-ratio:5/4){
+@media (min-width:560px) and (min-aspect-ratio:5/4){
  .wrap{max-width:1320px}
  .layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);gap:20px;align-items:start}
  .left{position:sticky;top:10px}
@@ -154,7 +154,7 @@ h3 small{font-weight:400}
 .cdock.open .dh{border-radius:14px 14px 0 0}
 .cdock .chat{margin-top:0}
 .cbadge{background:var(--accent);color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;margin-left:2px}
-@media (max-width:759px),(max-aspect-ratio:5/4){
+@media (max-width:559px),(max-aspect-ratio:5/4){
  .cdock{position:fixed;top:auto;bottom:14px;right:12px;flex-direction:column-reverse;z-index:8}
  .cdock .cb{border-radius:14px 14px 0 14px;max-height:42vh}
  .cdock.open .dh{border-radius:0 0 14px 14px}
@@ -253,7 +253,7 @@ body.busy .acts button,body.busy #next{opacity:.55;pointer-events:none}
 .peff .b{color:#c0392b}
 
 /* ===== 手機：遊戲式固定畫面（店內畫面固定在上方，只有下方操作區會滑） ===== */
-@media (max-width:759px),(max-aspect-ratio:5/4){
+@media (max-width:559px),(max-aspect-ratio:5/4){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
  .wrap{height:100vh;height:100dvh;max-width:none;padding:6px 8px 0;display:flex;flex-direction:column}
  .layout{flex:1;min-height:0;display:flex;flex-direction:column}
@@ -284,14 +284,14 @@ body.busy .acts button,body.busy #next{opacity:.55;pointer-events:none}
 body.zoom #hand{max-width:none}
 body.zoom .stage{position:sticky;top:0;z-index:4;background:#fff;border-radius:0 0 16px 16px;box-shadow:0 6px 12px -6px rgba(160,85,106,.25);padding-top:4px}
 body.zoom .quote{position:relative;top:auto}
-@media (max-width:759px),(max-aspect-ratio:5/4){
+@media (max-width:559px),(max-aspect-ratio:5/4){
  body.zoom .left>*:not(.stagewrap){display:none}
  body.zoom .stagewrap>*:not(#chatDock){display:none}
  body.zoom .stagewrap{margin:0;padding:0;min-height:0;box-shadow:none;background:none}
  body.zoom .right{padding-top:0;border-top:none}
  body.zoom #hand{max-height:34vh;max-height:34dvh;width:100%}
 }
-@media (min-width:760px) and (min-aspect-ratio:5/4){
+@media (min-width:560px) and (min-aspect-ratio:5/4){
  body.zoom .layout{grid-template-columns:minmax(0,.8fr) minmax(460px,1.2fr)}
  body.zoom #hand{max-height:52vh}
 }
@@ -309,7 +309,7 @@ body.zoom .quote{position:relative;top:auto}
 .dsz{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.dsz button{border:1.5px solid #f3dfe4;background:#fff;border-radius:999px;padding:5px 12px;font-size:13px}.dsz button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 body:has(.drawbar.on) #hand{touch-action:none}
 body.zoom .bighand{width:100%;max-height:44vh;max-height:44dvh;display:block;margin:0 auto}
-@media (min-width:760px) and (min-aspect-ratio:5/4){body.zoom .bighand{max-height:52vh}}
+@media (min-width:560px) and (min-aspect-ratio:5/4){body.zoom .bighand{max-height:52vh}}
 .legend{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#6b5a60;background:#fff8f9;border-radius:10px;padding:7px 10px;margin:4px 0 8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #tutRing{position:fixed;z-index:2147483000;border-radius:14px;pointer-events:none;box-shadow:0 0 0 4px #ff6f9b,0 0 0 9999px rgba(40,25,30,.38);transition:all .25s;display:none;animation:tutp 1.4s infinite}
 @keyframes tutp{50%{box-shadow:0 0 0 7px #ff9fbd,0 0 0 9999px rgba(40,25,30,.38)}}
@@ -360,6 +360,14 @@ body.zoom .fsbtn{font-size:0;padding:8px 10px;top:auto;bottom:10px;right:10px}
 body.zoom .fsbtn::before{content:'⛶';font-size:16px}
 .fsbtn{position:fixed;right:10px;bottom:10px;z-index:30;border:none;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(160,85,106,.3);border-radius:999px;padding:8px 12px;font-weight:700;color:var(--accent);font-size:13px}
 :fullscreen .fsbtn,body.standalone .fsbtn{display:none}
+
+/* ===== 手機橫向（矮螢幕）：左邊店內、右邊操作，各自捲動 ===== */
+@media (min-width:560px) and (min-aspect-ratio:5/4) and (max-height:600px){
+ .wrap{padding:4px 8px 0}
+ .layout{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+ .left{max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px);overflow-y:auto;top:4px}
+ .right{max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px);padding-bottom:60px}
+}
 </style>
 <div id="toast"></div>
 <div id="modal"><div id="sheet"></div></div>
