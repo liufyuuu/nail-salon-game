@@ -637,20 +637,22 @@ function renderSick(){const rent=Math.round(RENT/PER_MONTH);
 // ================= 旅行 =================
 const tripFam=id=>FAMILIES.find(f=>f.id===id);
 function tripSheet(){const TV=S.travel,L=lvInfo().lv,canGo=['morning','night'].includes(S.phase);
- const rows=TRIPS.map(t=>{const been=TV.been[t.id]||0,got=TV.souv.filter(s=>t.souv.includes(s)).length,lock=t.lv>L,w=TV.wish===t.id,p=Math.min(100,Math.round(S.cash/t.cost*100));
+ const RGK=TV.rg||'tw';const rgTabs=`<div class="tabs trg">${TRIP_RG.filter(([k])=>TRIPS.some(t=>t.rg===k)).map(([k,n])=>`<button data-trg="${k}" class="${k===RGK?'on':''}">${n}</button>`).join('')}</div>`;
+ const rows=TRIPS.filter(t=>t.rg===RGK).map(t=>{const been=TV.been[t.id]||0,got=TV.souv.filter(s=>t.souv.includes(s)).length,lock=t.lv>L,w=TV.wish===t.id,p=Math.min(100,Math.round(S.cash/t.cost*100));
   return `<div class="trip ${lock?'lockd':''} ${w?'wish':''}"><div class="tph"><b>${t.ic} ${t.n}</b><span>${t.days} 天・${money(t.cost)}</span></div>
   <small>靈感：${t.insp}　·　${been?`去過 ${been} 次`:`第一次去會解鎖「${tripFam(t.fam).n}」20 色`}　·　紀念品 ${got}/${t.souv.length}</small>
   ${lock?`<div class="small">🔒 Lv.${t.lv} 解鎖</div>`:`<div class="cond"><b><i style="width:${p}%;background:${p>=100?'#8fc18a':'#e8a3b4'}"></i></b><small>存款 ${p}%</small></div>
   <div class="row"><button data-wish="${t.id}">${w?'★ 願望中':'☆ 設為願望'}</button><button data-go="${t.id}" ${S.cash<t.cost||!canGo?'disabled':''}>✈️ 出發</button></div>`}</div>`}).join('');
  open(`<h2>✈️ 旅行願望清單</h2><div class="sub">現金 ${money(S.cash)}　·　旅行時店休、房租照付，但會帶回新顏色、紀念品和設計靈感</div>
  ${TV.insp&&S.day<=TV.insp.until?`<div class="evbox"><b>✨ ${TV.insp.from}的靈感還在</b><small>不挑款、許願款設計分 +${TV.insp.v}，到第 ${TV.insp.until} 天</small></div>`:''}
- ${canGo?'':'<p class="small warn">營業中不能出發，開店前或打烊後再來安排。</p>'}${rows}
+ ${canGo?'':'<p class="small warn">營業中不能出發，開店前或打烊後再來安排。</p>'}${rgTabs}${rows}
  ${(TV.decor||[]).length||TV.gifts?`<div class="evbox"><b>🏠 店裡的旅行擺飾：${(TV.decor||[]).join(' ')||'還沒有'}</b><small>每個擺飾讓客人滿意度 +1（最多 +3）${TV.gifts?`　·　還有 ${TV.gifts} 份伴手禮可以送客人`:''}</small></div>`:'<p class="small">💡 收齊一個地方的 3 個紀念品，或在收集小遊戲拿到 9 個以上，就能帶回特殊擺飾放在店裡。</p>'}
  ${(TV.photos||[]).length?`<h3>📷 旅行相簿（${TV.photos.length}）</h3><div class="album">${TV.photos.slice(-9).reverse().map(photoCardSVG).join('')}</div>`:''}
  ${TV.souv.length?`<h3>🧳 收藏冊（${TV.souv.length}）</h3><div class="souv">${TV.souv.map(s=>`<span>${esc(s)}</span>`).join('')}</div>`:''}<button class="big ghost" id="cl">關閉</button>`);
  $('cl').onclick=close;
  sheet.querySelectorAll('[data-wish]').forEach(b=>b.onclick=()=>{TV.wish=TV.wish===b.dataset.wish?null:b.dataset.wish;save();render();tripSheet();if(TV.wish)toast('⭐ 加到願望了，進度會顯示在今日任務裡')});
- sheet.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tripConfirm(b.dataset.go));}
+ sheet.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>tripConfirm(b.dataset.go));
+ sheet.querySelectorAll('[data-trg]').forEach(b=>b.onclick=()=>{TV.rg=b.dataset.trg;tripSheet()});}
 function tripConfirm(id){const t=TRIPS.find(x=>x.id===id),rent=Math.round(RENT/PER_MONTH),mn=S.phase==='morning';
  open(`<h2>${t.ic} 確定要去${t.n}嗎？</h2><div class="bill"><div><span>機票＋住宿</span><b>-${money(t.cost)}</b></div><div><span>店休 ${t.days} 天的房租</span><b>-${money(rent*t.days)}</b></div><div><span>這幾天的營業收入</span><b>沒有</b></div></div>
  <p class="small">${mn?'今天就出發，今天的店不開。':'明天出發，回來隔天就能開店。'}已經預約的熟客會改約，不會扣聲望。旅行中每天可以選一個行程，收集紀念品和靈感。</p>
