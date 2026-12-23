@@ -45,8 +45,8 @@ var TUT = [
     t: '美甲師的狀態條變紅了！🍙 點這裡吃東西、喝水、上廁所。太久不吃不喝會暈倒送醫，店要休息好幾天喔。' },
   { id: 'night', when: G => G.S.phase === 'night', sel: '#main', info: 1,
     t: '打烊囉 🌙 這裡會看到今天的營收和評價。賺到的錢可以升級設備、買材料、換店面風格。' },
-  { id: 'tools', when: G => G.S.phase === 'night', sel: '#tools', info: 1,
-    t: '上面這排是你的工具：🛠 設備、🎨 材料、🏠 店面風格、🎉 活動、📊 月報…想再看一次教學，按「📖 教學」。第一天辛苦了，加油！' }
+  { id: 'tools', when: G => G.S.phase === 'night', sel: '#menuBtn', info: 1,
+    t: '右上角「☰」是你的工具選單：🛠 設備、🎨 材料、🏠 店面風格、🎉 活動、📊 月報…想再看一次教學，按「📖 教學」。第一天辛苦了，加油！' }
 ];
 var Tutorial = (function () {
   let G = null, ring = null, box = null, curId = null, timer = null;

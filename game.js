@@ -446,7 +446,7 @@ function render(){
  if(TT&&S.phase==='serve'&&TT.cur){if(TT.lastStep&&TT.lastStep!==S.step&&TT.lastStepC===TT.cur.cid)advStep(TT.lastStep,S.step);TT.lastStep=S.step;TT.lastStepC=TT.cur.cid}
  if(TT&&S.phase==='morning'){const dn=TASKS.filter(t=>TT.tasks[t.id]).length;TT.clock=600+dn*7+(TT.selfMin||0)}
  if(TT&&['morning','serve'].includes(S.phase))needTick();
- document.body.classList.toggle('zoom',S.phase==='serve'&&['check','prep','design','cure','care'].includes(S.step)&&S.zoomPref!==false);
+ {const wasZ=document.body.classList.contains('zoom');document.body.classList.toggle('zoom',S.phase==='serve'&&['check','prep','design','cure','care'].includes(S.step)&&S.zoomPref!==false);if(!wasZ&&document.body.classList.contains('zoom')){document.body.classList.add('gmEnter');setTimeout(()=>document.body.classList.remove('gmEnter'),500)}}
  if(document.body.classList.contains('zoom'))setTimeout(()=>{const st=document.querySelector('.right .stage'),R=document.querySelector('.right');if(st&&R&&!window._zoomed){window._zoomed=1;R.scrollTop+=st.getBoundingClientRect().top-R.getBoundingClientRect().top}},60);else window._zoomed=0;
  if(window.Tutorial)Tutorial.refresh();
  renderHdr();if(TT&&TT._tl){const t=TT._tl;TT._tl=null;timelapse(t)}
@@ -1068,7 +1068,7 @@ $('tools').addEventListener('click',e=>{const b=e.target.closest('[data-tool]');
  if(k==='tut'){Tutorial.restart();toast('📖 教學重新開始，跟著 Momo 前輩的提示走');return}
  if(k==='save')return saveSheet();
  if(S.phase==='setup'){toast('先輸入店名開店喔');return}
- if(k==='trip')return tripSheet();
+ if(k==='trip')return tripSheet();if(k==='fs'){const f=$('fsBtn');if(f)f.click();return}
  if(k==='fast'){S.fast=!S.fast;save();b.textContent=S.fast?'⏩ 快速：開':'⏩ 快速：關';toast(S.fast?'快速模式：跳過走路動畫、等待縮短':'恢復正常速度');return}
  if(k==='look')lookShop();if(k==='event')eventView();
  if(k==='artist')artistView();if(k==='eq')equipShop(false);if(k==='mat')matShop('c');if(k==='feed')feedView();if(k==='roster')rosterView();if(k==='report')monthReport(false);if(k==='rank')boardView();

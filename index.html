@@ -40,7 +40,7 @@ input{font:inherit;font-size:16px}
 .selfacts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.selfacts button{padding:10px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:15px}.selfacts small{font-size:11px;color:var(--mute)}
 </style>
 </head>
-<body>
+<body class="gm">
 <style>
 #hdr{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #hdr .store{font-size:19px;font-weight:900;letter-spacing:.5px;color:#3e2b31}
@@ -54,7 +54,7 @@ input{font:inherit;font-size:16px}
 </style>
 <div class="wrap"><div class="layout"><div class="left">
 <div id="hdr"></div>
-<div id="tools"><button data-tool="tut">📖 教學</button><button data-tool="fb">🐞 回報</button><button data-tool="music">🎵 音樂：關</button><button data-tool="fast">⏩ 快速：關</button><button data-tool="artist">👩‍🎨 美甲師</button><button data-tool="event">🎉 活動</button><button data-tool="trip">✈️ 旅行</button><button data-tool="look">🏠 店面風格</button><button data-tool="eq">🛠 設備</button><button data-tool="mat">🎨 材料</button><button data-tool="feed">🧵 評價</button><button data-tool="roster">📒 熟客</button><button data-tool="report">📊 月報</button><button data-tool="rank">🏆 排行</button><button data-tool="save">💾 存檔</button><button data-tool="reset">↺ 重來</button><span id="cloudSt" class="cst"></span></div>
+<button id="menuBtn" type="button" aria-label="選單">☰</button><div id="tools"><button data-tool="fs">⛶ 全螢幕</button><button data-tool="tut">📖 教學</button><button data-tool="fb">🐞 回報</button><button data-tool="music">🎵 音樂：關</button><button data-tool="fast">⏩ 快速：關</button><button data-tool="artist">👩‍🎨 美甲師</button><button data-tool="event">🎉 活動</button><button data-tool="trip">✈️ 旅行</button><button data-tool="look">🏠 店面風格</button><button data-tool="eq">🛠 設備</button><button data-tool="mat">🎨 材料</button><button data-tool="feed">🧵 評價</button><button data-tool="roster">📒 熟客</button><button data-tool="report">📊 月報</button><button data-tool="rank">🏆 排行</button><button data-tool="save">💾 存檔</button><button data-tool="reset">↺ 重來</button><span id="cloudSt" class="cst"></span></div>
 <div class="stagewrap"><div id="scene"></div><div id="dock"></div><div id="chatDock"></div></div></div><div class="right">
 
 <style>
@@ -368,6 +368,66 @@ body.zoom .fsbtn::before{content:'⛶';font-size:16px}
  .left{max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px);overflow-y:auto;top:4px}
  .right{max-height:calc(100vh - 8px);max-height:calc(100dvh - 8px);padding-bottom:60px}
 }
+
+/* ================= 遊戲模式外框：固定 HUD、畫面不整頁捲動 ================= */
+body.gm{overflow:hidden;height:100vh;height:100dvh;overscroll-behavior:none}
+body.gm .wrap{max-width:none!important;margin:0!important;padding:0!important;height:100vh;height:100dvh;display:block!important}
+body.gm .layout{display:block!important}
+body.gm .left{position:static!important;margin:0!important;padding:0!important;max-height:none!important;overflow:visible!important}
+body.gm #hdr{display:flex!important;position:fixed;top:0;left:0;right:0;z-index:30;margin:0;padding:6px 54px 5px 10px;background:rgba(255,247,249,.97);box-shadow:0 2px 12px rgba(160,85,106,.16);backdrop-filter:blur(6px);gap:2px 8px}
+body.gm #hdr .store{font-size:15px}
+body.gm #hdr .meta{font-size:11px}
+body.gm #hdr .pill{padding:3px 9px;font-size:13px}
+body.gm #hdr .tl{order:5;margin-top:3px}
+body.gm #hdr .tl .tlb{height:5px}
+body.gm #hdr .tl .tll{display:none}
+body.gm #hdr .needs{padding:3px 8px;font-size:11px;margin-top:3px}
+body.gm #menuBtn{position:fixed;top:8px;right:8px;z-index:32;width:38px;height:38px;border-radius:12px;border:1.5px solid var(--soft);background:#fff;font-size:18px;color:var(--accent);box-shadow:0 2px 6px rgba(160,85,106,.18)}
+body.gm #tools{display:none!important}
+body.gm.menu #tools{display:grid!important;grid-template-columns:repeat(3,1fr);gap:6px;position:fixed;top:calc(var(--hudh,90px) + 4px);right:8px;left:auto;width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - var(--hudh,90px) - 16px);overflow:auto;z-index:31;background:#fff;border-radius:16px;padding:10px;margin:0;box-shadow:0 10px 30px rgba(69,52,58,.25);animation:gmPop .18s ease-out}
+body.gm.menu #tools button{white-space:normal;font-size:12px;padding:8px 4px}
+body.gm.menu #menuBtn{background:var(--accent);color:#fff}
+body.gm .fsbtn{display:none!important}
+@keyframes gmPop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+/* 店內畫面 */
+body.gm .stagewrap{position:fixed!important;margin:0!important;padding:0!important;z-index:5;overflow:hidden;background:#fbe9ee;display:block!important;min-height:0!important;box-shadow:none!important}
+body.gm #scene,body.gm #scene>*{height:100%}
+body.gm #scene svg{width:100%;height:100%;display:block}
+body.gm .stagewrap .scene{height:100%}
+/* 操作面板 */
+body.gm .right{position:fixed!important;margin:0!important;z-index:6;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fdf3f5;max-height:none!important;border-top:none!important}
+@media (max-width:559px),(max-aspect-ratio:5/4){
+ body.gm .stagewrap{top:var(--hudh,90px);left:0;right:0;height:min(40dvh,62vw)}
+ body.gm .right{top:calc(var(--hudh,90px) + min(40dvh,62vw));left:0;right:0;bottom:0;padding:8px 10px 90px!important;border-radius:18px 18px 0 0;box-shadow:0 -6px 16px rgba(160,85,106,.15)}
+}
+@media (min-width:560px) and (min-aspect-ratio:5/4){
+ body.gm .stagewrap{top:var(--hudh,90px);left:0;bottom:0;width:58vw}
+ body.gm .right{top:var(--hudh,90px);right:0;bottom:0;width:42vw;left:auto;padding:8px 10px 70px!important;box-shadow:-6px 0 16px rgba(160,85,106,.12)}
+}
+/* 進入任務：全螢幕 */
+body.gm.zoom .stagewrap{height:0!important;width:0!important;overflow:visible;background:none}
+body.gm.zoom .stagewrap>*:not(#chatDock){display:none!important}
+body.gm.zoom .right{top:var(--hudh,90px)!important;left:0!important;right:0!important;bottom:0!important;width:auto!important;border-radius:0;padding-top:0!important}
+@media (min-width:560px) and (min-aspect-ratio:5/4){
+ body.gm.zoom .right{left:50vw!important;padding:6px 10px 80px!important}
+ body.gm.zoom .stage{top:var(--hudh,90px)!important;width:50vw}
+}
+body.gm.gmEnter .right{animation:gmIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes gmIn{from{opacity:0;transform:scale(.55);transform-origin:50% 20%;border-radius:40px}}
+body.gm.gmEnter .stage{animation:gmIn .45s cubic-bezier(.2,.8,.2,1)}
+body.gm .cdock{position:fixed!important;top:auto!important;bottom:14px!important;right:12px!important;flex-direction:column-reverse;z-index:28}
+
+@media (max-height:500px){
+ body.gm #hdr{flex-wrap:wrap;padding:4px 52px 3px 10px;align-items:center}
+ body.gm #hdr .meta{display:none}
+ body.gm #hdr .store{font-size:13px}
+ body.gm #hdr>div:first-child{order:1;flex:none}
+ body.gm #hdr .needs{order:2;flex:1 1 200px;margin:0;padding:2px 8px}
+ body.gm #hdr .pills{order:3}
+ body.gm #hdr .pill{padding:2px 8px;font-size:12px}
+ body.gm #hdr .tl{order:5;flex:1 0 100%;margin-top:2px}
+ body.gm #menuBtn{top:4px;width:34px;height:34px;font-size:16px}
+}
 </style>
 <div id="toast"></div>
 <div id="modal"><div id="sheet"></div></div>
@@ -389,5 +449,10 @@ body.zoom .fsbtn::before{content:'⛶';font-size:16px}
   alert('iPhone 全螢幕玩法：\n1. 按 Safari 下方的「分享」\n2. 選「加入主畫面」\n3. 從主畫面的圖示打開，就會是全螢幕\n4. 把手機轉橫，做指甲時左邊是手、右邊是配方區\n（進度會保留）')};
 })();
 </script>
+<script>(function(){var hd=document.getElementById('hdr');function f(){document.documentElement.style.setProperty('--hudh',hd.offsetHeight+'px')}if(window.ResizeObserver)new ResizeObserver(f).observe(hd);window.addEventListener('resize',f);f();
+document.getElementById('menuBtn').onclick=function(e){e.stopPropagation();document.body.classList.toggle('menu')};
+document.addEventListener('click',function(e){if(document.body.classList.contains('menu')&&!e.target.closest('#tools')&&!e.target.closest('#menuBtn'))document.body.classList.remove('menu')});
+document.getElementById('tools').addEventListener('click',function(e){if(e.target.closest('button'))setTimeout(function(){document.body.classList.remove('menu')},50)});
+})();</script>
 </body>
 </html>
